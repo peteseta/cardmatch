@@ -1,3 +1,4 @@
+import { PDFParse } from 'pdf-parse'
 import type { Transaction, StatementPeriod } from './types'
 
 const STATEMENT_PERIOD_PATTERN =
@@ -65,12 +66,16 @@ export function parseTransactions(text: string): Transaction[] {
 }
 
 export async function parseRBCStatement(pdfBuffer: Buffer): Promise<ParseResult> {
-  const pdfParse = (await import('pdf-parse')).default
-  const data = await pdfParse(pdfBuffer)
+  const parser = new PDFParse({ data: pdfBuffer })
 
-  const transactions = parseTransactions(data.text)
-  const period = extractStatementPeriod(data.text)
-  const monthlyMultiplier = getMonthlyMultiplier(period)
+  try {
+    const { text } = await parser.getText()
+    const transactions = parseTransactions(text)
+    const period = extractStatementPeriod(text)
+    const monthlyMultiplier = getMonthlyMultiplier(period)
 
-  return { transactions, period, monthlyMultiplier }
+    return { transactions, period, monthlyMultiplier }
+  } finally {
+    await parser.destroy()
+  }
 }
