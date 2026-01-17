@@ -1,6 +1,6 @@
 # Questionnaire Specification
 
-Ready-to-implement preference questions for CardMatch Canada. 7 questions, ~45 seconds to complete.
+Ready-to-implement preference questions for CardMatch Canada. 6 questions, ~40 seconds to complete.
 
 ---
 
@@ -14,6 +14,8 @@ Ready-to-implement preference questions for CardMatch Canada. 7 questions, ~45 s
 ---
 
 ## Question Flow
+
+Statement spend should be derived from uploaded PDFs and used directly in scoring rather than asking users to estimate it.
 
 ### Q1: Goal (Branching Logic Gate)
 
@@ -93,24 +95,7 @@ if (answer === 'A') {
 
 ---
 
-### Q5: Monthly Spend (The Anchor)
-
-**Text**: "Roughly how much do you put on your credit card each month?"
-
-**Format**: Slider or segmented buttons
-
-| Range | Label | Algorithm Effect |
-|-------|-------|------------------|
-| $0-$500 | Low | Bias toward no-fee cards |
-| $500-$1,500 | Medium | Standard scoring |
-| $1,500-$3,000 | High | Unlock premium tier consideration |
-| $3,000+ | Very High | Premium cards likely worth fees |
-
-**Note**: If user uploaded statements, pre-populate this from actual data. Allow adjustment for "what-if" scenarios.
-
----
-
-### Q6: Perk Priorities (Value Add)
+### Q5: Perk Priorities (Value Add)
 
 **Text**: "Besides rewards, which features are must-haves?" *(Select all that apply)*
 
@@ -131,7 +116,7 @@ preferenceBonus = selectedPerks.reduce((sum, perk) => {
 
 ---
 
-### Q7: Loyalty Programs (Tie-Breaker)
+### Q6: Loyalty Programs (Tie-Breaker)
 
 **Text**: "Do you already collect any of these loyalty points?"
 
@@ -193,7 +178,7 @@ function calculateScore(card, preferences, spending) {
 
 | Question | Reason Cut | Alternative |
 |----------|------------|-------------|
-| "What is your income?" | Privacy constraint; high drop-off | Infer from monthly spend (Q5) |
+| "What is your income?" | Privacy constraint; high drop-off | Infer from statement totals |
 | "What is your credit score?" | Privacy constraint; users estimate poorly | Q1 asks "Build Credit" as proxy |
 | "Do you pay in full?" | Social desirability bias (users lie) | Q1 "Save on Interest" self-selects revolvers |
 | "Which airline do you fly?" | Too granular for MVP | Q7 covers loyalty programs broadly |
@@ -203,8 +188,8 @@ function calculateScore(card, preferences, spending) {
 
 ## UX Recommendations
 
-1. **Order matters**: Start with easy/aspirational (Q1, Q3), then constraints (Q4, Q5), then trade-offs (Q2, Q6, Q7)
-2. **Progress indicator**: Show "Question 3 of 7"
+1. **Order matters**: Start with easy/aspirational (Q1, Q3), then constraints (Q4), then trade-offs (Q2, Q5, Q6)
+2. **Progress indicator**: Show "Question 3 of 6"
 3. **Interstitial copy**: After Q3 selection, show "Scanning 150+ cards..." animation
 4. **Skip option**: Allow "Skip" on Q6/Q7 if user wants faster results
 5. **Explanation tooltips**: Small "Why do we ask?" links for curious users
@@ -219,7 +204,6 @@ interface QuestionnaireAnswers {
   feeTolerance: 'none' | 'worthIt' | 'premium'
   rewardType: 'cashback' | 'travel' | 'flexible'
   groceryStore: 'discount' | 'standard' | 'mixed'
-  monthlySpend: number // from slider
   mustHavePerks: Array<'loungeAccess' | 'noForeignFees' | 'mobileInsurance' | 'travelInsurance' | 'roadside'>
   loyaltyPrograms: Array<'aeroplan' | 'pcOptimum' | 'scenePlus' | 'airMiles'>
 }

@@ -57,7 +57,6 @@ describe('scoreCard', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -74,7 +73,6 @@ describe('scoreCard', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: ['loungeAccess', 'noForeignFees'],
       loyaltyPrograms: [],
     }
@@ -90,7 +88,6 @@ describe('scoreCard', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: ['aeroplan'],
     }
@@ -107,7 +104,6 @@ describe('scoreCard', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'discount',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -124,7 +120,6 @@ describe('scoreCard', () => {
       feeTolerance: 'none',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -141,7 +136,6 @@ describe('scoreCard', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -163,7 +157,6 @@ describe('filterCards', () => {
       feeTolerance: 'none',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -184,7 +177,6 @@ describe('filterCards', () => {
       feeTolerance: 'worthIt',
       rewardType: 'cashback',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }
@@ -203,7 +195,6 @@ describe('scoreAllCards', () => {
       feeTolerance: 'worthIt',
       rewardType: 'flexible',
       groceryStore: 'standard',
-      monthlySpend: 1500,
       mustHavePerks: [],
       loyaltyPrograms: [],
     }

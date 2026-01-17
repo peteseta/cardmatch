@@ -89,7 +89,6 @@ export interface QuestionnaireAnswers {
   feeTolerance: 'none' | 'worthIt' | 'premium'
   rewardType: 'cashback' | 'travel' | 'flexible'
   groceryStore: 'discount' | 'standard' | 'mixed'
-  monthlySpend: number
   mustHavePerks: Array<'loungeAccess' | 'noForeignFees' | 'mobileInsurance' | 'travelInsurance' | 'roadside'>
   loyaltyPrograms: Array<'aeroplan' | 'pcOptimum' | 'scenePlus' | 'airMiles'>
 }
