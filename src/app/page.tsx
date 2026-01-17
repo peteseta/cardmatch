@@ -11,9 +11,11 @@ export default function Home() {
 
     const addFiles = (newFiles: File[]) => {
         setFiles((prev) => [...prev, ...newFiles])
-        console.log(files);
     };
 
+    const removeItem = (fileToRemove: File) => {
+        setFiles(prev => prev.filter(file => file !== fileToRemove));
+    };
 
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
@@ -62,20 +64,25 @@ export default function Home() {
             </form>
 
             {files.length > 0 && (
+                <div className="mainpage-file-list-start-survey">
                 <div className="mainpage-file-list">
-                    <hr></hr>
                     {files.map((file) => (
                         <div key={files.indexOf(file)} >
-                        <div className="mainpage-file-item-div">
+                        <div className={`mainpage-file-item-div ${files.indexOf(file) % 2 == 0 ? "first-item" : "second item"}`}>
                             <p className="mainpage-file-item-text dm-mono-light">{file.name}</p>
-                            <button className="mainpage-file-item-remove funnel-display-500">
+                            <button className="mainpage-file-item-remove funnel-display-500"
+                            onClick={() => removeItem(file)}>
                                 <img src="/remove.png"></img>
                             </button>
                             
                         </div>
-                        <hr></hr>
                         </div>
                     ))}
+                </div>
+
+                    <button className="mainpage-start-survey dm-mono-heavy">Start your survey</button>
+
+
                 </div>
             )}
 
