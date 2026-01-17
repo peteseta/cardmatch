@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { generateObject } from 'ai'
+import { generateText, Output } from 'ai'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
 import { MerchantCategorizationSchema } from '@/lib/schemas'
 import type { Category } from '@/lib/types'
@@ -41,9 +41,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No valid merchants provided' }, { status: 400 })
     }
 
-    const { object } = await generateObject({
+    const { output } = await generateText({
       model: openrouter('google/gemini-2.0-flash-001'),
-      schema: MerchantCategorizationSchema,
+      output: Output.object({ schema: MerchantCategorizationSchema }),
       prompt: `Categorize these Canadian merchants into spending categories.
 
 Categories available:
@@ -64,7 +64,7 @@ Return the category for each merchant. If unsure, use "other".`,
     })
 
     const categorizations: Record<string, Category> = {}
-    for (const item of object.categorizations) {
+    for (const item of output.categorizations) {
       categorizations[item.merchant] = item.category
     }
 

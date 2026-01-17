@@ -1,14 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('ai', () => ({
-  generateObject: vi.fn().mockResolvedValue({
-    object: {
+  generateText: vi.fn().mockResolvedValue({
+    output: {
       categorizations: [
         { merchant: 'RANDOM STORE A', category: 'other' },
         { merchant: 'RANDOM STORE B', category: 'dining' },
       ],
     },
   }),
+  Output: {
+    object: vi.fn().mockReturnValue({}),
+  },
 }))
 
 vi.mock('@openrouter/ai-sdk-provider', () => ({
@@ -63,7 +66,7 @@ describe('POST /api/categorize', () => {
   })
 
   it('limits merchants to MAX_MERCHANTS (50)', async () => {
-    const { generateObject } = await import('ai')
+    const { generateText } = await import('ai')
     const { POST } = await import('./route')
 
     const merchants = Array.from({ length: 60 }, (_, i) => `STORE ${i}`)
@@ -76,7 +79,7 @@ describe('POST /api/categorize', () => {
 
     await POST(request as any)
 
-    expect(generateObject).toHaveBeenCalledWith(
+    expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
         prompt: expect.not.stringContaining('51.'),
       })
@@ -84,7 +87,7 @@ describe('POST /api/categorize', () => {
   })
 
   it('deduplicates merchants', async () => {
-    const { generateObject } = await import('ai')
+    const { generateText } = await import('ai')
     const { POST } = await import('./route')
 
     const request = new Request('http://localhost/api/categorize', {
@@ -95,12 +98,12 @@ describe('POST /api/categorize', () => {
 
     await POST(request as any)
 
-    expect(generateObject).toHaveBeenCalledWith(
+    expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
         prompt: expect.stringContaining('1. STORE A'),
       })
     )
-    expect(generateObject).toHaveBeenCalledWith(
+    expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
         prompt: expect.stringContaining('2. STORE B'),
       })
