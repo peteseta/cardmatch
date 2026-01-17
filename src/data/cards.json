@@ -1,0 +1,598 @@
+[
+  {
+    "id": "amex-cobalt",
+    "name": "American Express Cobalt Card",
+    "issuer": "American Express",
+    "network": "amex",
+    "annualFee": 155.88,
+    "rewardType": "points",
+    "pointValue": 0.02,
+    "multipliers": {
+      "groceries": 5,
+      "dining": 5,
+      "gas": 2,
+      "travel": 2,
+      "transit": 2,
+      "streaming": 3,
+      "drugstore": 1,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 300,
+      "requirement": "Earn 1,250 pts/month when you spend $750/month (15,000 total)"
+    },
+    "notes": "5x capped at $2,500/month. Monthly fee $12.99. Lacks Trip Cancellation. Not accepted at Loblaws/Costco.",
+    "applyUrl": "https://www.americanexpress.com/ca/en/credit-cards/cobalt-card/"
+  },
+  {
+    "id": "amex-gold-rewards",
+    "name": "American Express Gold Rewards Card",
+    "issuer": "American Express",
+    "network": "amex",
+    "annualFee": 250,
+    "rewardType": "points",
+    "pointValue": 0.02,
+    "multipliers": {
+      "groceries": 2,
+      "dining": 2,
+      "gas": 2,
+      "travel": 2,
+      "transit": 1,
+      "streaming": 1,
+      "drugstore": 2,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": true,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 1200,
+      "requirement": "60,000 pts after $3,000 spend in 3 months"
+    },
+    "notes": "Charge card. $100 annual travel credit. 4 Plaza Premium lounge passes/year.",
+    "applyUrl": "https://www.americanexpress.com/en-ca/credit-cards/gold-rewards-card/"
+  },
+  {
+    "id": "td-aeroplan-visa-infinite",
+    "name": "TD Aeroplan Visa Infinite Card",
+    "issuer": "TD Bank",
+    "network": "visa",
+    "loyaltyProgram": "aeroplan",
+    "annualFee": 139,
+    "rewardType": "points",
+    "pointValue": 0.015,
+    "multipliers": {
+      "groceries": 1.5,
+      "dining": 1,
+      "gas": 1.5,
+      "travel": 1.5,
+      "transit": 1,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 600,
+      "requirement": "Up to 50,000 pts. $1,000 spend in 3 months + renewal bonus."
+    },
+    "notes": "Free first checked bag for cardholder + 8 companions on AC. Nexus fee rebate.",
+    "applyUrl": "https://www.td.com/ca/en/personal-banking/products/credit-cards/aeroplan/aeroplan-visa-infinite-card"
+  },
+  {
+    "id": "cibc-aventura-visa-infinite",
+    "name": "CIBC Aventura Visa Infinite Card",
+    "issuer": "CIBC",
+    "network": "visa",
+    "annualFee": 139,
+    "rewardType": "points",
+    "pointValue": 0.012,
+    "multipliers": {
+      "groceries": 1.5,
+      "dining": 1,
+      "gas": 1.5,
+      "travel": 2,
+      "transit": 1,
+      "streaming": 1,
+      "drugstore": 1.5,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": true,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": true
+    },
+    "signupBonus": {
+      "value": 450,
+      "requirement": "Up to 45,000 pts with spend requirements"
+    },
+    "notes": "4 complimentary lounge visits/year. Nexus fee rebate. Mobile Device Insurance.",
+    "applyUrl": "https://www.cibc.com/en/personal-banking/credit-cards/all-credit-cards/aventura-visa-infinite-card.html"
+  },
+  {
+    "id": "scotiabank-passport-visa-infinite",
+    "name": "Scotiabank Passport Visa Infinite",
+    "issuer": "Scotiabank",
+    "network": "visa",
+    "loyaltyProgram": "scenePlus",
+    "annualFee": 150,
+    "rewardType": "points",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 3,
+      "dining": 2,
+      "gas": 1,
+      "travel": 1,
+      "transit": 2,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": true,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": true,
+      "priceProtection": true,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 350,
+      "requirement": "Up to 35,000 Scene+ pts. $1,000 spend in 3 months."
+    },
+    "notes": "NO Foreign Transaction Fees (saves 2.5%). 6 lounge visits/year. Scene+ redeemable at Sobeys.",
+    "applyUrl": "https://www.scotiabank.com/ca/en/personal/credit-cards/visa/passport-infinite-card.html"
+  },
+  {
+    "id": "tangerine-money-back",
+    "name": "Tangerine Money-Back Credit Card",
+    "issuer": "Tangerine",
+    "network": "mastercard",
+    "annualFee": 0,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 2,
+      "dining": 2,
+      "gas": 2,
+      "travel": 0.5,
+      "transit": 2,
+      "streaming": 0.5,
+      "drugstore": 2,
+      "recurring": 2,
+      "other": 0.5
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": false,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 100,
+      "requirement": "10% cashback on first $1,000 spend"
+    },
+    "notes": "User selects 2-3 categories for 2% (3 with Tangerine savings). 0.5% on everything else. No earning cap.",
+    "applyUrl": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card"
+  },
+  {
+    "id": "scotia-momentum-visa-infinite",
+    "name": "Scotiabank Momentum Visa Infinite",
+    "issuer": "Scotiabank",
+    "network": "visa",
+    "loyaltyProgram": "scenePlus",
+    "annualFee": 120,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 4,
+      "dining": 1,
+      "gas": 2,
+      "travel": 1,
+      "transit": 2,
+      "streaming": 4,
+      "drugstore": 1,
+      "recurring": 4,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": true
+    },
+    "signupBonus": {
+      "value": 200,
+      "requirement": "10% on first $2,000 + First Year Free"
+    },
+    "notes": "4% on Groceries/Recurring Bills. $25,000 annual cap per category. Mobile Device Insurance.",
+    "applyUrl": "https://www.scotiabank.com/ca/en/personal/credit-cards/visa/momentum-infinite-card.html"
+  },
+  {
+    "id": "amex-simplycash-preferred",
+    "name": "SimplyCash Preferred Card from Amex",
+    "issuer": "American Express",
+    "network": "amex",
+    "annualFee": 119.88,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 4,
+      "dining": 2,
+      "gas": 4,
+      "travel": 2,
+      "transit": 2,
+      "streaming": 2,
+      "drugstore": 2,
+      "recurring": 2,
+      "other": 2
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 400,
+      "requirement": "10% on first $4,000 in 4 months"
+    },
+    "notes": "2% BASE rate on everything. 4% Gas/Groceries capped at $30,000/year then 2%. Monthly fee $9.99.",
+    "applyUrl": "https://www.americanexpress.com/en-ca/credit-cards/simply-cash-preferred/"
+  },
+  {
+    "id": "cibc-dividend-visa-infinite",
+    "name": "CIBC Dividend Visa Infinite",
+    "issuer": "CIBC",
+    "network": "visa",
+    "annualFee": 120,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 4,
+      "dining": 2,
+      "gas": 4,
+      "travel": 1,
+      "transit": 2,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 2,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 200,
+      "requirement": "10% on first $2,000"
+    },
+    "notes": "4% Gas/Groceries, 2% Dining/Transit/Recurring. $20,000 combined annual cap. Journie gas discount.",
+    "applyUrl": "https://www.cibc.com/en/personal-banking/credit-cards/all-credit-cards/dividend-visa-infinite-card.html"
+  },
+  {
+    "id": "bmo-cashback-world-elite",
+    "name": "BMO CashBack World Elite Mastercard",
+    "issuer": "BMO",
+    "network": "mastercard",
+    "annualFee": 120,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 5,
+      "dining": 1,
+      "gas": 3,
+      "travel": 1,
+      "transit": 4,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 2,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": true,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": true,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 260,
+      "requirement": "10% cashback + FYF"
+    },
+    "notes": "5% groceries but ONLY $500/month cap. 4% transit $300/mo. 3% gas $300/mo. Includes Roadside Assistance.",
+    "applyUrl": "https://www.bmo.com/en-ca/main/personal/credit-cards/bmo-cashback-world-elite-mastercard/"
+  },
+  {
+    "id": "pc-financial-world-elite",
+    "name": "PC Financial World Elite Mastercard",
+    "issuer": "PC Financial",
+    "network": "mastercard",
+    "loyaltyProgram": "pcOptimum",
+    "annualFee": 0,
+    "rewardType": "points",
+    "pointValue": 0.001,
+    "multipliers": {
+      "groceries": 30,
+      "dining": 10,
+      "gas": 30,
+      "travel": 10,
+      "transit": 10,
+      "streaming": 10,
+      "drugstore": 45,
+      "recurring": 10,
+      "other": 10
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 20,
+      "requirement": "20,000 pts on first purchase"
+    },
+    "notes": "PC Optimum points. 3% at Loblaw banners, 4.5% at Shoppers. 3pts/L at Esso. Travel Medical included. Req: $80k income.",
+    "applyUrl": "https://www.pcfinancial.ca/en/credit-cards/world-elite/"
+  },
+  {
+    "id": "rogers-world-elite",
+    "name": "Rogers World Elite Mastercard",
+    "issuer": "Rogers Bank",
+    "network": "mastercard",
+    "annualFee": 0,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 1.5,
+      "dining": 1.5,
+      "gas": 1.5,
+      "travel": 3,
+      "transit": 1.5,
+      "streaming": 1.5,
+      "drugstore": 1.5,
+      "recurring": 1.5,
+      "other": 1.5
+    },
+    "perks": {
+      "loungeAccess": true,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 25,
+      "requirement": "$25 on first purchase"
+    },
+    "notes": "3% on USD (nets 0.5% after 2.5% FX). Rogers customers: 2% + 1.5x bill redemption = 3% effective. 5 Roam Like Home days.",
+    "applyUrl": "https://www.rogersbank.com/en/rogers_red_worldelite_mastercard_details/"
+  },
+  {
+    "id": "cibc-dividend-visa-no-fee",
+    "name": "CIBC Dividend Visa Card",
+    "issuer": "CIBC",
+    "network": "visa",
+    "annualFee": 0,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 2,
+      "dining": 1,
+      "gas": 1,
+      "travel": 0.5,
+      "transit": 1,
+      "streaming": 0.5,
+      "drugstore": 0.5,
+      "recurring": 1,
+      "other": 0.5
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": false,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 0,
+      "requirement": "None"
+    },
+    "notes": "Entry-level. 2% groceries is strong for no-fee. Journie gas discount available.",
+    "applyUrl": "https://www.cibc.com/en/personal-banking/credit-cards/all-credit-cards/dividend-visa-card.html"
+  },
+  {
+    "id": "td-cash-back-visa-infinite",
+    "name": "TD Cash Back Visa Infinite",
+    "issuer": "TD Bank",
+    "network": "visa",
+    "annualFee": 139,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 3,
+      "dining": 1,
+      "gas": 3,
+      "travel": 1,
+      "transit": 3,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 3,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": true,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 350,
+      "requirement": "10% on first $3,500 + FYF"
+    },
+    "notes": "3% Gas/Grocery/Recurring/Transit. $15,000 cap per category. TD Auto Club Deluxe (member-based roadside).",
+    "applyUrl": "https://www.td.com/ca/en/personal-banking/products/credit-cards/cash-back/cash-back-visa-infinite-card"
+  },
+  {
+    "id": "rbc-avion-visa-infinite",
+    "name": "RBC Avion Visa Infinite",
+    "issuer": "RBC",
+    "network": "visa",
+    "annualFee": 120,
+    "rewardType": "points",
+    "pointValue": 0.02,
+    "multipliers": {
+      "groceries": 1,
+      "dining": 1,
+      "gas": 1,
+      "travel": 1.25,
+      "transit": 1,
+      "streaming": 1,
+      "drugstore": 1,
+      "recurring": 1,
+      "other": 1
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": true,
+      "tripCancellation": true,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": true
+    },
+    "signupBonus": {
+      "value": 750,
+      "requirement": "35,000-55,000 pts upon approval (no spend required)"
+    },
+    "notes": "Transfer to BA Avios, Cathay, AA. Fixed flight redemption chart. 3c/L at Petro-Canada. Mobile Device Insurance.",
+    "applyUrl": "https://www.rbcroyalbank.com/credit-cards/travel/rbc-avion-visa-infinite.html"
+  },
+  {
+    "id": "tangerine-money-back-no-fee",
+    "name": "Tangerine Money-Back Credit Card (Entry)",
+    "issuer": "Tangerine",
+    "network": "mastercard",
+    "annualFee": 0,
+    "rewardType": "cashback",
+    "pointValue": 0.01,
+    "multipliers": {
+      "groceries": 2,
+      "dining": 2,
+      "gas": 2,
+      "travel": 0.5,
+      "transit": 2,
+      "streaming": 0.5,
+      "drugstore": 2,
+      "recurring": 2,
+      "other": 0.5
+    },
+    "perks": {
+      "loungeAccess": false,
+      "travelInsurance": false,
+      "tripCancellation": false,
+      "purchaseProtection": true,
+      "extendedWarranty": true,
+      "roadside": false,
+      "noForeignFees": false,
+      "priceProtection": false,
+      "mobileInsurance": false
+    },
+    "signupBonus": {
+      "value": 100,
+      "requirement": "10% on first $1,000"
+    },
+    "notes": "Same as World Elite but lower income req ($12k). No Mobile Device or Rental Car insurance.",
+    "applyUrl": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card"
+  }
+]
