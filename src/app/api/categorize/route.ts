@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
     const uniqueMerchants = [
       ...new Set(
         merchants
-          .filter((merchant): merchant is string => typeof merchant === 'string')
           .map((merchant) => merchant.trim().substring(0, MAX_MERCHANT_LENGTH))
           .filter((merchant) => merchant.length > 0)
       ),
