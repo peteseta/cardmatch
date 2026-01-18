@@ -10,7 +10,6 @@
     align-items: center;
     gap: 10px;
     padding: 10px;
-    box-shadow: 0px 0px 7px black;
 }
 
 .mainpage-main {
@@ -21,23 +20,7 @@
     width: 100%;
 }
 
-.mainpage-title {
-    color: rgb(70, 81, 105);
-    font-size: 100;
-    margin: 0px;
-    margin-top: 10px;
-} .mainpage-title-match {
-    font-weight: bold;
-    color: rgb(156, 156, 156);
-    font-size: 100;
-}
 
-
-.mainpage-tagline {
-    color: rgb(41, 41, 41);
-    font-size: 35;
-    margin-top: 0px;
-} 
 
 .mainpage-file-upload-text {
     color: rgb(41, 41, 41);
@@ -63,7 +46,6 @@
     background-color: rgb(179, 237, 97);
     cursor: pointer;
     transform:scaleX(1.01);
-    box-shadow: 0px 0px 10px black;
 }.mainpage-fileupload-contents>img {
     width: 100px;
     height: 100px;
@@ -72,7 +54,6 @@
 }.mainpage-dragging {
     background-color: rgb(179, 237, 97);
     transform:scaleX(1.03);
-    box-shadow: 0px 0px 10px black;
 }
 
 .mainpage-blurb-text {
@@ -127,15 +108,14 @@
 
 .mainpage-start-survey {
     border: 4px solid grey;
-    font-size: 25;
+    font-size: 30;
     border-radius: 10px;
-    background-color: rgb(177, 255, 177);
+    background-color: rgb(188, 192, 188);
     transition: 0.2s;
 }.mainpage-start-survey:hover {
-    background-color: rgb(136, 247, 136);
+    background-color: rgb(179, 237, 97);
     cursor: pointer;
-    transform: scale(1.01);
-    box-shadow: 0px 0px 5px black;
+    transform: scale(1.04);
 }
 
 .first-item {

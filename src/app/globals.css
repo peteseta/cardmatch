@@ -1,0 +1,14 @@
+.mainpage-title {
+    color: rgb(148, 148, 148);
+    font-size: 100;
+    margin: 0px;
+    margin-top: 10px;
+}.mainpage-title-match {
+    font-weight: bold;
+    color: rgb(145, 133, 81);
+    font-size: 100;
+}.mainpage-tagline {
+    color: rgb(41, 41, 41);
+    font-size: 35;
+    margin-top: 0px;
+} 

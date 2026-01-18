@@ -4,11 +4,14 @@ import Image from "next/image";
 import "./landing.css"
 import "./fonts.css"
 import { useState } from "react";
+import { useRouter } from "next/navigation"
 
 export default function Home() {
     const [dragging, setDragging] = useState(false);
     const [files, setFiles] = useState<File[]>([]);
 
+    const router = useRouter();
+        
     const addFiles = (newFiles: File[]) => {
         setFiles((prev) => [...prev, ...newFiles])
     };
@@ -80,7 +83,8 @@ export default function Home() {
                     ))}
                 </div>
 
-                    <button className="mainpage-start-survey dm-mono-heavy">Start your survey</button>
+                    <button className="mainpage-start-survey dm-mono-heavy"
+                    onClick={() => {router.push("/survey")}}>Start your survey</button>
 
 
                 </div>
