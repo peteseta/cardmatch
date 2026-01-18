@@ -1,12 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('pdf-parse', () => ({
-  default: vi.fn().mockResolvedValue({
-    text: `
-      Statement Period: December 1, 2024 to December 31, 2024
-      Dec 15  LOBLAWS #1234 TORONTO ON         $87.43
-      Dec 16  TIM HORTONS #5678                $5.75
-    `,
+vi.mock('@/lib/pdf-parser', () => ({
+  parseRBCStatement: vi.fn().mockResolvedValue({
+    transactions: [
+      { date: 'DEC 15', merchant: 'LOBLAWS #1234 TORONTO ON', amount: 87.43 },
+      { date: 'DEC 16', merchant: 'TIM HORTONS #5678', amount: 5.75 },
+    ],
+    period: {
+      startDate: new Date('2024-12-01'),
+      endDate: new Date('2024-12-31'),
+      daysInPeriod: 31,
+    },
+    monthlyMultiplier: 0.98,
   }),
 }))
 

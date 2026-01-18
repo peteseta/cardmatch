@@ -88,6 +88,39 @@ describe('extractStatementPeriod', () => {
     expect(period!.daysInPeriod).toBe(31)
   })
 
+  it('extracts statement period spanning different years (primary format)', () => {
+    // Primary format: explicit years on both dates
+    const text = 'STATEMENT FROM DEC 05, 2024 TO JAN 04, 2025'
+    const period = extractStatementPeriod(text)
+
+    expect(period).not.toBeNull()
+    expect(period!.startDate.getFullYear()).toBe(2024)
+    expect(period!.endDate.getFullYear()).toBe(2025)
+    expect(period!.daysInPeriod).toBe(31)
+  })
+
+  it('extracts statement period using fallback format (single year)', () => {
+    // Fallback format: single year at end applies to both dates
+    const text = 'STATEMENT FROM NOV 05 TO DEC 04, 2024'
+    const period = extractStatementPeriod(text)
+
+    expect(period).not.toBeNull()
+    expect(period!.startDate.getFullYear()).toBe(2024)
+    expect(period!.endDate.getFullYear()).toBe(2024)
+    expect(period!.daysInPeriod).toBe(30)
+  })
+
+  it('handles fallback format spanning year boundary', () => {
+    // Fallback format: "DEC 05 TO JAN 04, 2025" means Dec 2024 to Jan 2025
+    const text = 'STATEMENT FROM DEC 05 TO JAN 04, 2025'
+    const period = extractStatementPeriod(text)
+
+    expect(period).not.toBeNull()
+    expect(period!.startDate.getFullYear()).toBe(2024)
+    expect(period!.endDate.getFullYear()).toBe(2025)
+    expect(period!.daysInPeriod).toBe(31)
+  })
+
   it('returns null when no period found', () => {
     const text = 'Some random text without period'
     const period = extractStatementPeriod(text)
