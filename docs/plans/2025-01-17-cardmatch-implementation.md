@@ -1233,9 +1233,9 @@ git commit -m "feat: add card scoring algorithm with tests"
 ```typescript
 // src/lib/pdf-parser.test.ts
 import { describe, it, expect } from 'vitest'
-import { parseTransactions, extractStatementPeriod, getMonthlyMultiplier } from './pdf-parser'
+import { parseRBCTransactions, extractStatementPeriod, getMonthlyMultiplier } from './pdf-parser'
 
-describe('parseTransactions', () => {
+describe('parseRBCTransactions', () => {
   it('parses RBC statement format transactions', () => {
     const text = `
       Statement Period: December 1, 2024 to December 31, 2024
@@ -1245,7 +1245,7 @@ describe('parseTransactions', () => {
       Dec 17  TIM HORTONS #5678                $5.75
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions).toHaveLength(3)
     expect(transactions[0]).toEqual({
@@ -1267,7 +1267,7 @@ describe('parseTransactions', () => {
       Dec 17  PAYMENT THANK YOU                -$500.00
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions).toHaveLength(1)
     expect(transactions[0].amount).toBe(87.43)
@@ -1280,7 +1280,7 @@ describe('parseTransactions', () => {
       Dec 17  STORE C                          $100.00
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions[0].amount).toBe(1234.56)
     expect(transactions[1].amount).toBe(0.99)
@@ -1379,7 +1379,7 @@ export function getMonthlyMultiplier(period: StatementPeriod | null): number {
   return DAYS_IN_MONTH / period.daysInPeriod
 }
 
-export function parseTransactions(text: string): Transaction[] {
+export function parseRBCTransactions(text: string): Transaction[] {
   const transactions: Transaction[] = []
   const lines = text.split('\n')
 
@@ -1416,7 +1416,7 @@ export async function parseRBCStatement(pdfBuffer: Buffer): Promise<ParseResult>
   const pdfParse = (await import('pdf-parse')).default
   const data = await pdfParse(pdfBuffer)
 
-  const transactions = parseTransactions(data.text)
+  const transactions = parseRBCTransactions(data.text)
   const period = extractStatementPeriod(data.text)
   const monthlyMultiplier = getMonthlyMultiplier(period)
 

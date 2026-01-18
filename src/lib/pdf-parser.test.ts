@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  parseTransactions,
+  parseRBCTransactions,
   extractStatementPeriod,
   getMonthlyMultiplier,
   getPdfWorkerDataUrl,
@@ -24,7 +24,7 @@ describe('parseTransactions', () => {
       Dec 17  TIM HORTONS #5678                $5.75
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions).toHaveLength(3)
     expect(transactions[0]).toEqual({
@@ -46,7 +46,7 @@ describe('parseTransactions', () => {
       Dec 17  PAYMENT THANK YOU                -$500.00
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions).toHaveLength(1)
     expect(transactions[0].amount).toBe(87.43)
@@ -59,7 +59,7 @@ describe('parseTransactions', () => {
       Dec 17  STORE C                          $100.00
     `
 
-    const transactions = parseTransactions(text)
+    const transactions = parseRBCTransactions(text)
 
     expect(transactions[0].amount).toBe(1234.56)
     expect(transactions[1].amount).toBe(0.99)

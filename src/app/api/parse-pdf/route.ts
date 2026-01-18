@@ -1,3 +1,28 @@
+/**
+ * @fileoverview API route for parsing credit card statement PDFs.
+ * 
+ * This endpoint accepts a PDF file upload, extracts transactions,
+ * categorizes merchants (using both lookup table and LLM fallback),
+ * and returns normalized monthly spending data.
+ * 
+ * @module api/parse-pdf
+ * 
+ * @example
+ * ```typescript
+ * // Frontend usage
+ * const formData = new FormData()
+ * formData.set('file', pdfFile)
+ * 
+ * const response = await fetch('/api/parse-pdf', {
+ *   method: 'POST',
+ *   body: formData,
+ * })
+ * 
+ * const data = await response.json()
+ * // data.spending contains normalized monthly spending by category
+ * ```
+ */
+
 import {NextRequest, NextResponse} from 'next/server'
 import * as z from 'zod'
 import {OpenRouter} from '@openrouter/sdk'
@@ -7,16 +32,43 @@ import {calculateSpendingByCategory} from '@/lib/rewards-calculator'
 import {MerchantCategorizationSchema} from '@/lib/schemas'
 import type {Category, Transaction} from '@/lib/types'
 
+/** Use Node.js runtime for PDF processing */
 export const runtime = 'nodejs'
 
+/** Maximum allowed file size: 5MB */
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
+
+/** Maximum number of merchants to send to LLM for categorization */
 const MAX_MERCHANTS = 50
+
+/** Maximum length of merchant name sent to LLM */
 const MAX_MERCHANT_LENGTH = 100
 
+/**
+ * Transaction with category assignment.
+ * @internal
+ */
 interface CategorizedTransaction extends Transaction {
     category: Category
 }
 
+/**
+ * Uses LLM to categorize merchants that weren't found in the lookup table.
+ * 
+ * @description
+ * Sends unknown merchant names to OpenRouter API (GPT-4 nano) for categorization.
+ * Falls back gracefully if API key is not configured or request fails.
+ * 
+ * @internal
+ * @param merchants - Array of merchant names to categorize
+ * @returns Map of merchant name to category, or null if LLM unavailable
+ * 
+ * @example
+ * ```typescript
+ * const categorizations = await categorizeMerchantsWithLLM(['RANDOM CAFE', 'XYZ STORE'])
+ * // { 'RANDOM CAFE': 'dining', 'XYZ STORE': 'other' }
+ * ```
+ */
 async function categorizeMerchantsWithLLM(
     merchants: string[]
 ): Promise<Record<string, Category> | null> {
@@ -104,6 +156,79 @@ Return the category for each merchant. If unsure, use "other".`,
     }
 }
 
+/**
+ * POST /api/parse-pdf
+ * 
+ * Parses a credit card statement PDF and returns categorized spending data.
+ * 
+ * @description
+ * Processing pipeline:
+ * 1. Validate file (type, size)
+ * 2. Extract text and transactions from PDF
+ * 3. Categorize merchants using lookup table
+ * 4. Categorize unknown merchants using LLM (if configured)
+ * 5. Calculate spending by category
+ * 6. Normalize to monthly amounts based on statement period
+ * 
+ * @param request - Next.js request with multipart/form-data body
+ * 
+ * @returns JSON response with parsed data
+ * 
+ * @example Request
+ * ```
+ * POST /api/parse-pdf
+ * Content-Type: multipart/form-data
+ * 
+ * file: <PDF file>
+ * ```
+ * 
+ * @example Success Response (200)
+ * ```json
+ * {
+ *   "transactions": [
+ *     { "date": "NOV 05", "merchant": "LOBLAWS #1234", "amount": 125.50 }
+ *   ],
+ *   "categorized": {
+ *     "groceries": [{ "date": "NOV 05", "merchant": "LOBLAWS", "amount": 125.50, "category": "groceries" }]
+ *   },
+ *   "unknowns": [],
+ *   "spending": {
+ *     "groceries": 500.00,
+ *     "dining": 200.00,
+ *     "gas": 150.00,
+ *     "travel": 0,
+ *     "transit": 50.00,
+ *     "streaming": 25.00,
+ *     "drugstore": 75.00,
+ *     "recurring": 100.00,
+ *     "other": 50.00
+ *   },
+ *   "statementPeriod": {
+ *     "startDate": "2025-11-05T00:00:00.000Z",
+ *     "endDate": "2025-12-04T00:00:00.000Z",
+ *     "daysInPeriod": 30
+ *   },
+ *   "isNormalized": false,
+ *   "llmCategorizationUsed": true
+ * }
+ * ```
+ * 
+ * @example Error Response (400)
+ * ```json
+ * { "error": "No file provided" }
+ * { "error": "Invalid file type. Only PDF files are accepted." }
+ * ```
+ * 
+ * @example Error Response (413)
+ * ```json
+ * { "error": "File too large. Maximum size is 5MB." }
+ * ```
+ * 
+ * @example Error Response (500)
+ * ```json
+ * { "error": "Failed to parse PDF" }
+ * ```
+ */
 export async function POST(request: NextRequest) {
     try {
         const contentLength = request.headers.get('content-length')
@@ -180,16 +305,22 @@ export async function POST(request: NextRequest) {
 
         const rawSpending = calculateSpendingByCategory(categorized)
 
+        // Normalize spending to monthly amounts
         const spending: Record<string, number> = {}
         for (const [category, amount] of Object.entries(rawSpending)) {
             spending[category] = Math.round(amount * monthlyMultiplier * 100) / 100
         }
 
         return NextResponse.json({
+            /** All transactions extracted from the PDF */
             transactions,
+            /** Transactions grouped by category */
             categorized: Object.fromEntries(categorized),
+            /** Transactions that could not be categorized (remained as 'other') */
             unknowns: remainingUnknowns,
+            /** Normalized monthly spending by category (CAD) */
             spending,
+            /** Statement period metadata */
             statementPeriod: period
                 ? {
                     startDate: period.startDate.toISOString(),
@@ -197,7 +328,9 @@ export async function POST(request: NextRequest) {
                     daysInPeriod: period.daysInPeriod,
                 }
                 : null,
+            /** Whether spending was normalized (statement period != 30 days) */
             isNormalized: monthlyMultiplier !== 1,
+            /** Whether LLM was used to categorize unknown merchants */
             llmCategorizationUsed,
         })
     } catch (error) {

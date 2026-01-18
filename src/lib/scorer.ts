@@ -1,3 +1,24 @@
+/**
+ * @fileoverview Credit card scoring and ranking engine.
+ * 
+ * This module scores credit cards based on user spending patterns and preferences,
+ * producing a ranked list of card recommendations. The scoring uses a weighted
+ * combination of rewards value, preference matching, and goal alignment.
+ * 
+ * @module lib/scorer
+ * 
+ * @example
+ * ```typescript
+ * import { scoreAllCards, filterCards } from '@/lib/scorer'
+ * 
+ * const spending = { groceries: 500, dining: 200, ... }
+ * const answers = { goal: 'rewards', feeTolerance: 'worthIt', ... }
+ * 
+ * const results = scoreAllCards(cards, spending, answers)
+ * // results[0] is the best match
+ * ```
+ */
+
 import { calculateRewards } from './rewards-calculator'
 import type {
   CreditCard,
@@ -6,13 +27,23 @@ import type {
   CardScoreBreakdown,
 } from './types'
 
-// Weights for the final match score (must sum to 100)
+/**
+ * Weights for the final match score calculation.
+ * Must sum to 100.
+ */
 const SCORE_WEIGHTS = {
-  rewards: 50,     // How good are the rewards
-  preferences: 30, // How well perks/loyalty match
-  goal: 20,        // How well card fits stated goal
+  /** Weight for rewards/value score */
+  rewards: 50,
+  /** Weight for preference (perks/loyalty) match */
+  preferences: 30,
+  /** Weight for goal alignment */
+  goal: 20,
 }
 
+/**
+ * Internal raw score data before normalization.
+ * @internal
+ */
 interface RawScoreData {
   card: CreditCard
   netValue: number
@@ -24,6 +55,15 @@ interface RawScoreData {
   networkWarning: boolean
 }
 
+/**
+ * Calculates raw scores for a single card.
+ * 
+ * @internal
+ * @param card - The credit card to score
+ * @param spending - User's monthly spending by category
+ * @param answers - User's questionnaire responses
+ * @returns Raw score data before normalization
+ */
 function calculateRawScores(
   card: CreditCard,
   spending: SpendingByCategory,
@@ -86,6 +126,13 @@ function calculateRawScores(
   }
 }
 
+/**
+ * Normalizes raw scores to 0-100 scale and calculates final match scores.
+ * 
+ * @internal
+ * @param rawScores - Array of raw score data for all cards
+ * @returns Array of normalized score breakdowns
+ */
 function normalizeScores(rawScores: RawScoreData[]): CardScoreBreakdown[] {
   if (rawScores.length === 0) return []
   
@@ -147,6 +194,18 @@ function normalizeScores(rawScores: RawScoreData[]): CardScoreBreakdown[] {
   })
 }
 
+/**
+ * Scores a single credit card against user criteria.
+ * 
+ * @description
+ * Note: For accurate relative scoring, this function internally scores
+ * against all cards. For batch scoring, use {@link scoreAllCards} instead.
+ * 
+ * @param card - The credit card to score
+ * @param spending - User's monthly spending by category
+ * @param answers - User's questionnaire responses
+ * @returns Detailed score breakdown for the card
+ */
 export function scoreCard(
   card: CreditCard,
   spending: SpendingByCategory,
@@ -160,6 +219,26 @@ export function scoreCard(
   return normalized[0]
 }
 
+/**
+ * Filters cards based on user's fee tolerance and reward type preferences.
+ * 
+ * @description
+ * Applied before scoring to remove cards that don't meet basic criteria:
+ * - `feeTolerance: 'none'` removes all cards with annual fees
+ * - `rewardType: 'cashback'` keeps only cashback cards
+ * - `rewardType: 'travel'` keeps only points cards
+ * - `rewardType: 'flexible'` keeps all reward types
+ * 
+ * @param cards - Array of cards to filter
+ * @param answers - User's questionnaire responses
+ * @returns Filtered array of cards
+ * 
+ * @example
+ * ```typescript
+ * const filtered = filterCards(cards, { feeTolerance: 'none', rewardType: 'cashback', ... })
+ * // Only no-fee cashback cards remain
+ * ```
+ */
 export function filterCards(
   cards: CreditCard[],
   answers: QuestionnaireAnswers
@@ -179,6 +258,41 @@ export function filterCards(
   return filtered
 }
 
+/**
+ * Scores and ranks all credit cards based on user criteria.
+ * 
+ * @description
+ * This is the main entry point for card recommendations. It:
+ * 1. Filters cards based on fee tolerance and reward type
+ * 2. Calculates raw scores for each card
+ * 3. Normalizes scores to 0-100 scale
+ * 4. Sorts by match score (highest first)
+ * 
+ * The match score is a weighted combination:
+ * - 50% rewards score (relative net value among all cards)
+ * - 30% preference score (perks and loyalty match)
+ * - 20% goal score (alignment with stated goal)
+ * 
+ * @param cards - Array of all available credit cards
+ * @param spending - User's monthly spending by category
+ * @param answers - User's questionnaire responses
+ * @returns Array of scored cards, sorted by matchScore descending
+ * 
+ * @example
+ * ```typescript
+ * const results = scoreAllCards(cards, spending, answers)
+ * 
+ * // Top recommendation
+ * console.log(results[0].card.name)        // "RBC Avion Visa Infinite"
+ * console.log(results[0].matchScore)        // 85
+ * console.log(results[0].netValue)          // 245.50
+ * 
+ * // Score breakdown
+ * console.log(results[0].rewardsScore)      // 92 (excellent rewards)
+ * console.log(results[0].preferenceScore)   // 80 (most perks matched)
+ * console.log(results[0].goalScore)         // 75 (good goal fit)
+ * ```
+ */
 export function scoreAllCards(
   cards: CreditCard[],
   spending: SpendingByCategory,
