@@ -19,7 +19,6 @@
     flex-direction: column;
     min-height: 100vh;
     width: 100%;
-    gap: 10px;
 }
 
 .survey-question-title {
@@ -42,18 +41,26 @@
 
 .mainpage-survey-bubble {
     opacity: 0;
-    width: 0px;
+    width: 0.1px;
+    height: 0.1px;
+    padding: 0px;
+    margin: 0px;
+    transform: translateY(1000px);
 } .current-question {
     opacity: 1;
     width: 1200px;
+    height: max-content;
     background-color: rgb(245, 240, 230);
     padding: 10px;
     border: 5px solid gray;
     border-radius: 40px;
+    transform: translateY(0px);
+    margin-top: 20px;
 }
 
 .survey-question-option {
     font-size: 34;
+    margin-left: 10px;
 }
 .survey-question-label {
     font-size: 27;
@@ -106,4 +113,31 @@
 .survey-continue-button:hover {
     background-color: rgb(125, 113, 61);
     transform: scale(1.02);
+}
+
+.survey-continue-disabled {
+    background-color: grey;
+    transform: scale(0.95);
+}.survey-continue-disabled:hover {
+    background-color: grey;
+    transform: scale(0.95);
+}
+
+.survey-button-container {
+    width: 900px;
+    display: flex;
+    align-content: space-between;
+    padding: 10px;
+    
+}
+
+.survey-button-previous {
+    align-items: center;
+    display: flex;
+    border: none;
+    color: rgb(39, 39, 39);
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+    gap: 5px;
 }

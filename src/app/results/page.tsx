@@ -95,12 +95,15 @@ export default function ResultsPage() {
   const [compareCards, setCompareCards] = useState<Set<string>>(new Set());
   const [showComparison, setShowComparison] = useState(false);
 
+
   // Load data from sessionStorage on mount
   useEffect(() => {
     const loadData = async () => {
       try {
         // Load survey answers
         const savedAnswers = sessionStorage.getItem("surveyAnswers");
+        console.log(savedAnswers)
+        
         if (savedAnswers) {
           setAnswers(JSON.parse(savedAnswers));
         } else {
@@ -147,6 +150,7 @@ export default function ResultsPage() {
         }
 
         setLoading(false);
+        console.log(answers)
       } catch (err) {
         console.error("Error loading data:", err);
         setError("Failed to load your data. Please try again.");

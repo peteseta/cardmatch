@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import "./question.css";
 import "../fonts.css"
-import { CircleDashed, CircleCheck } from "lucide-react";
+import { CircleDashed, CircleCheck, ArrowLeft } from "lucide-react";
 import type { QuestionnaireAnswers } from "@/lib/types";
 
 // ============================================================================
@@ -166,6 +166,7 @@ export default function Page() {
   const isMultiSelect = currentQuestion.type === 'multi';
   const isLastQuestion = questionIndex === SURVEY_QUESTIONS.length - 1;
 
+
   // Sync selectedOption/multiSelected with current answers when navigating
   useEffect(() => {
     const key = currentQuestion.answerKey;
@@ -178,7 +179,10 @@ export default function Page() {
     } else {
       const options = (currentQuestion as SingleSelectQuestion<string>).options;
       const index = options.findIndex(opt => opt.value === currentValue);
-      setSelectedOption(index >= 0 ? index : null);
+      //console.log(index)
+      //setSelectedOption(index != null ? index : null);
+      //setSelectedOption(null)
+      //console.log(selectedOption)
       setMultiSelected(new Set());
     }
   }, [questionIndex, currentQuestion, answers, isMultiSelect]);
@@ -192,6 +196,8 @@ export default function Page() {
       [key]: value,
     }));
 
+
+
     // Auto-advance after a short delay
     setTimeout(() => {
       if (isLastQuestion) {
@@ -200,6 +206,7 @@ export default function Page() {
         sessionStorage.setItem('surveyAnswers', JSON.stringify(finalAnswers));
         router.push('/results');
       } else {
+        setSelectedOption(null);
         setQuestionIndex(prev => prev + 1);
       }
     }, 400);
@@ -220,6 +227,10 @@ export default function Page() {
 
   /** Handle clicking "Continue" on multi-select questions */
   const handleMultiContinue = () => {
+    if (multiSelected.size === 0) {
+        return
+    }
+
     const key = currentQuestion.answerKey as 'mustHavePerks' | 'loyaltyPrograms';
     const newAnswers = {
       ...answers,
@@ -277,7 +288,7 @@ export default function Page() {
                   }
                 }}
               >
-                {isSelected ? <CircleCheck /> : <CircleDashed />}
+                {isSelected ? <CircleCheck size={40}/> : <CircleDashed size={40}/>}
                 <span className="survey-question-option dm-mono-heavy">
                   {option.label}
                   {option.description && (
@@ -288,19 +299,28 @@ export default function Page() {
             );
           })}
 
+
           {/* Continue button for multi-select questions */}
           {question.type === 'multi' && idx === questionIndex && (
-            <div className="survey-continue-container">
+            <div className="survey-continue-container ">
               <button
-                className="survey-continue-button dm-mono-heavy"
+                className={`survey-continue-button dm-mono-heavy ${multiSelected.size === 0 ? "survey-continue-disabled" : ""}`}
                 onClick={handleMultiContinue}
               >
                 {isLastQuestion ? 'See Results' : 'Continue'}
               </button>
             </div>
           )}
-        </div>
+          {questionIndex > 0 && (<div className="survey-button-container">
+            <button onClick={() => {
+                setQuestionIndex(questionIndex-1)
+            }}
+            className="survey-button-previous dm-mono-medium"><ArrowLeft  size={32}/>Previous question</button>
+
+            </div>)}
+          </div>
       ))}
+        
     </div>
   );
 }

@@ -5,6 +5,7 @@ import "./landing.css"
 import "./fonts.css"
 import { useState } from "react";
 import { useRouter } from "next/navigation"
+import { CircleX } from 'lucide-react';
 
 /** Convert a File to base64 string */
 async function fileToBase64(file: File): Promise<string> {
@@ -110,7 +111,7 @@ export default function Home() {
                             <p className="mainpage-file-item-text dm-mono-light">{file.name}</p>
                             <button className="mainpage-file-item-remove funnel-display-500"
                             onClick={() => removeItem(file)}>
-                                <img src="/remove.png"></img>
+                                <CircleX size={40} color="red"/>
                             </button>
                             
                         </div>
