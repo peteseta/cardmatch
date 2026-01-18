@@ -1,8 +1,15 @@
 import { PDFParse } from 'pdf-parse'
+import { getData } from 'pdf-parse/worker'
 import type { Transaction, StatementPeriod } from './types'
 
 const STATEMENT_PERIOD_PATTERN =
   /Statement\s+Period[:\s]+(\w+\s+\d{1,2},?\s+\d{4})\s+to\s+(\w+\s+\d{1,2},?\s+\d{4})/i
+
+export function getPdfWorkerDataUrl(): string {
+  return getData()
+}
+
+PDFParse.setWorker(getPdfWorkerDataUrl())
 
 export interface ParseResult {
   transactions: Transaction[]
@@ -70,6 +77,13 @@ export async function parseRBCStatement(pdfBuffer: Buffer): Promise<ParseResult>
 
   try {
     const { text } = await parser.getText()
+    const preview = text.slice(0, 2000)
+
+    console.debug('[pdf-parser] extracted text preview', {
+      length: text.length,
+      preview,
+    })
+
     const transactions = parseTransactions(text)
     const period = extractStatementPeriod(text)
     const monthlyMultiplier = getMonthlyMultiplier(period)

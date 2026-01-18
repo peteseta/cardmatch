@@ -1,5 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { parseTransactions, extractStatementPeriod, getMonthlyMultiplier } from './pdf-parser'
+import {
+  parseTransactions,
+  extractStatementPeriod,
+  getMonthlyMultiplier,
+  getPdfWorkerDataUrl,
+} from './pdf-parser'
+
+describe('getPdfWorkerDataUrl', () => {
+  it('returns a data url for the pdf worker', () => {
+    const workerUrl = getPdfWorkerDataUrl()
+
+    expect(workerUrl).toMatch(/^data:text\/javascript;base64,/)
+  })
+})
 
 describe('parseTransactions', () => {
   it('parses RBC statement format transactions', () => {
