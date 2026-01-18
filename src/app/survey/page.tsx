@@ -230,10 +230,6 @@ export default function Page() {
 
   /** Handle clicking "Continue" on multi-select questions */
   const handleMultiContinue = () => {
-    if (multiSelected.size === 0) {
-        return
-    }
-
     const key = currentQuestion.answerKey as 'mustHavePerks' | 'loyaltyPrograms';
     const newAnswers = {
       ...answers,
@@ -325,7 +321,7 @@ export default function Page() {
             {idx === questionIndex && (
                 <div className="survey-continue-container ">
                 <button
-                    className={`survey-continue-button dm-mono-heavy ${multiSelected.size === 0 && selectedOption === null ? "survey-continue-disabled" : ""}`}
+                    className={`survey-continue-button dm-mono-heavy ${question.type === 'single' && selectedOption === null ? "survey-continue-disabled" : ""}`}
                     onClick={question.type === 'single' ? handleNormalContinue : handleMultiContinue}
                 >
                     {isLastQuestion ? 'See Results' : 'Continue'}
