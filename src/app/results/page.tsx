@@ -304,7 +304,7 @@ export default function ResultsPage() {
           {/* Title and Compare Button Row */}
           <div className="results-cards-header-row">
             <h2 className="results-cards-title dm-mono-heavy">
-              Top {scores.length} Cards for You
+              Your best matches
             </h2>
             {compareCards.size >= 2 && (
               <button
