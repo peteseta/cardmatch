@@ -86,10 +86,15 @@ export default function Home() {
         <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Funnel+Display:wght@300..800&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&display=swap');
         </style>
-        <div className="mainpage-bubble">
-            <h1 className="mainpage-title funnel-display-500">card<span className="mainpage-title-match funnel-display-800">match</span>.ca</h1>
-            <h3 className="mainpage-tagline dm-mono-heavy">Find the credit card that's right for you.</h3>
-            <br></br>
+        
+        {/* Header Bubble */}
+        <div className="mainpage-header-bubble">
+            <h1 className="mainpage-title funnel-display-400">card<span className="mainpage-title-match funnel-display-700">match</span>.ca</h1>
+            <h3 className="mainpage-tagline dm-mono-medium">Find the credit card that&apos;s right for you.</h3>
+        </div>
+
+        {/* Upload Bubble */}
+        <div className="mainpage-upload-bubble">
             <form action="" method="post">
                 <input type="file" id="fileInput" className="mainpage-file-upload-input" multiple onChange={handleInputChange}></input>
                 <label htmlFor="fileInput" className="mainpage-file-upload-text dm-mono-heavy">
@@ -111,7 +116,7 @@ export default function Home() {
                             <p className="mainpage-file-item-text dm-mono-light">{file.name}</p>
                             <button className="mainpage-file-item-remove funnel-display-500"
                             onClick={() => removeItem(file)}>
-                                <CircleX size={40} color="red"/>
+                                <CircleX size={20} />
                             </button>
                             
                         </div>
