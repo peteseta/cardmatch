@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p>
+  <img src="public/logo-white.png" alt="CardMatch Canada" width="300">
+</p>
 
-## Getting Started
+## What is CardMatch?
 
-First, run the development server:
+CardMatch analyzes your actual spending history from credit card statements and recommends the best Canadian credit cards based on your real spending patterns. Unlike comparison tools that only ask about income and preferences, CardMatch calculates exactly how much rewards value each card would have earned from your historical transactions.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Statement analysis** - Upload RBC PDF statements or paste CSV data to extract your spending patterns
+- **Smart categorization** - Automatic merchant categorization
+- **Personalized recommendations** - 7-question preference quiz (~45 seconds) tailors results to your goals
+- **Real dollar values** - See exactly how much each card would earn you annually, minus fees
+- **What-if scenarios** - Interactive spending sliders let you explore how changing habits affects recommendations
+- **Side-by-side comparison** - Compare cards across all categories and perks
+- **Network awareness** - Warns you about Amex acceptance issues at Costco, Loblaws, and other retailers
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Upload your credit card statement or paste transaction data
+2. Answer 7 quick questions about your preferences
+3. Get ranked recommendations showing match scores and annual reward values
+4. Adjust spending sliders to explore different scenarios
+5. Compare your top picks and apply
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16 + TypeScript
+- React 19
+- Tailwind CSS 4
+- pdf-parse for statement extraction
+- OpenRouter + OpenAI for unknown merchant categorization
