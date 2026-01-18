@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import * as z from 'zod'
+import { OpenRouter } from '@openrouter/sdk'
 import { parseRBCStatement } from '@/lib/pdf-parser'
 import { categorizeTransactions } from '@/lib/categorizer'
 import { calculateSpendingByCategory } from '@/lib/rewards-calculator'
-import { generateText, Output } from 'ai'
-import { createOpenRouter } from '@openrouter/ai-sdk-provider'
 import { MerchantCategorizationSchema } from '@/lib/schemas'
 import type { Category, Transaction } from '@/lib/types'
 
@@ -30,7 +30,7 @@ async function categorizeMerchantsWithLLM(
     return {}
   }
 
-  const openrouter = createOpenRouter({ apiKey })
+  const openRouter = new OpenRouter({ apiKey })
 
   const uniqueMerchants = [
     ...new Set(
@@ -45,10 +45,14 @@ async function categorizeMerchantsWithLLM(
   }
 
   try {
-    const { output } = await generateText({
-      model: openrouter('google/gemini-2.0-flash-001'),
-      output: Output.object({ schema: MerchantCategorizationSchema }),
-      prompt: `Categorize these Canadian merchants into spending categories.
+    const jsonSchema = z.toJSONSchema(MerchantCategorizationSchema)
+
+    const completion = await openRouter.chat.send({
+      model: 'openai/gpt-5-nano',
+      messages: [
+        {
+          role: 'user',
+          content: `Categorize these Canadian merchants into spending categories.
 
 Categories available:
 - groceries: Supermarkets, grocery stores (Loblaws, Sobeys, Metro)
@@ -65,7 +69,25 @@ Merchants to categorize:
 ${uniqueMerchants.map((merchant, index) => `${index + 1}. ${merchant}`).join('\n')}
 
 Return the category for each merchant. If unsure, use "other".`,
+        },
+      ],
+      responseFormat: {
+        type: 'json_schema',
+        jsonSchema: {
+          name: 'merchant_categorization',
+          strict: true,
+          schema: jsonSchema,
+        },
+      },
+      stream: false,
     })
+
+    const content = completion.choices[0]?.message?.content as string | undefined
+    if (!content) {
+      throw new Error('No response content from API')
+    }
+
+    const output = MerchantCategorizationSchema.parse(JSON.parse(content))
 
     const categorizations: Record<string, Category> = {}
     for (const item of output.categorizations) {
@@ -142,6 +164,15 @@ export async function POST(request: NextRequest) {
           }
         }
       }
+    }
+
+    // Add remaining unknowns to 'other' category for rewards calculations
+    if (remainingUnknowns.length > 0) {
+      const otherTransactions = categorized.get('other') || []
+      for (const tx of remainingUnknowns) {
+        otherTransactions.push({ ...tx, category: 'other' } as CategorizedTransaction)
+      }
+      categorized.set('other', otherTransactions)
     }
 
     const rawSpending = calculateSpendingByCategory(categorized)
