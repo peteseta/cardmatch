@@ -16,34 +16,43 @@ describe('getPdfWorkerDataUrl', () => {
 
 describe('parseTransactions', () => {
   it('parses RBC statement format transactions', () => {
+    // RBC format: TRANS_DATE POSTING_DATE MERCHANT on one line, amount on subsequent line
     const text = `
-      Statement Period: December 1, 2024 to December 31, 2024
-
-      Dec 15  LOBLAWS #1234 TORONTO ON         $87.43
-      Dec 16  UBER* TRIP HELP.UBER.COM         $23.50
-      Dec 17  TIM HORTONS #5678                $5.75
+DEC 15 DEC 16 LOBLAWS #1234 TORONTO ON
+Reference: 12345678
+$87.43
+DEC 16 DEC 17 UBER* TRIP HELP.UBER.COM
+Reference: 12345679
+$23.50
+DEC 17 DEC 18 TIM HORTONS #5678
+Reference: 12345680
+$5.75
     `
 
     const transactions = parseRBCTransactions(text)
 
     expect(transactions).toHaveLength(3)
     expect(transactions[0]).toEqual({
-      date: 'Dec 15',
+      date: 'DEC 15',
       merchant: 'LOBLAWS #1234 TORONTO ON',
       amount: 87.43,
     })
     expect(transactions[1]).toEqual({
-      date: 'Dec 16',
+      date: 'DEC 16',
       merchant: 'UBER* TRIP HELP.UBER.COM',
       amount: 23.5,
     })
   })
 
   it('ignores credit transactions (negative amounts)', () => {
+    // Lines with -$ are skipped entirely
     const text = `
-      Dec 15  LOBLAWS #1234                    $87.43
-      Dec 16  RETURN LOBLAWS                   -$50.00
-      Dec 17  PAYMENT THANK YOU                -$500.00
+DEC 15 DEC 16 LOBLAWS #1234
+$87.43
+DEC 16 DEC 17 RETURN LOBLAWS
+-$50.00
+DEC 17 DEC 18 PAYMENT THANK YOU
+-$500.00
     `
 
     const transactions = parseRBCTransactions(text)
@@ -54,9 +63,12 @@ describe('parseTransactions', () => {
 
   it('handles various amount formats', () => {
     const text = `
-      Dec 15  STORE A                          $1,234.56
-      Dec 16  STORE B                          $0.99
-      Dec 17  STORE C                          $100.00
+DEC 15 DEC 16 STORE A
+$1,234.56
+DEC 16 DEC 17 STORE B
+$0.99
+DEC 17 DEC 18 STORE C
+$100.00
     `
 
     const transactions = parseRBCTransactions(text)
@@ -69,7 +81,7 @@ describe('parseTransactions', () => {
 
 describe('extractStatementPeriod', () => {
   it('extracts statement period from RBC format', () => {
-    const text = 'Statement Period: December 1, 2024 to December 31, 2024'
+    const text = 'STATEMENT FROM DEC 01, 2024 TO DEC 31, 2024'
     const period = extractStatementPeriod(text)
 
     expect(period).not.toBeNull()
