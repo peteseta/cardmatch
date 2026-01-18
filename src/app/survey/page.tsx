@@ -143,10 +143,10 @@ const SURVEY_QUESTIONS: Question[] = [
 
 /** Default questionnaire answers */
 const DEFAULT_ANSWERS: QuestionnaireAnswers = {
-  goal: 'rewards',
-  feeTolerance: 'worthIt',
-  rewardType: 'flexible',
-  groceryStore: 'mixed',
+  goal: 'NOSELECTION',
+  feeTolerance: 'NOSELECTION',
+  rewardType: 'NOSELECTION',
+  groceryStore: 'NOSELECTION',
   mustHavePerks: [],
   loyaltyPrograms: [],
 };
@@ -178,7 +178,13 @@ export default function Page() {
       setSelectedOption(null);
     } else {
       const options = (currentQuestion as SingleSelectQuestion<string>).options;
-      const index = options.findIndex(opt => opt.value === currentValue);
+      if (currentValue != 'NOSELECTION') {
+        const index = options.findIndex(opt => opt.value === currentValue);
+        setSelectedOption(index != null ? index : null);
+      } else {
+        setSelectedOption(null)
+      }
+      //const index = options.findIndex(opt => opt.value === currentValue);
       //console.log(index)
       //setSelectedOption(index != null ? index : null);
       //setSelectedOption(null)
@@ -195,21 +201,18 @@ export default function Page() {
       ...prev,
       [key]: value,
     }));
-
-
-
-    // Auto-advance after a short delay
-    setTimeout(() => {
-      if (isLastQuestion) {
-        // Save and navigate to results
-        const finalAnswers = { ...answers, [key]: value };
-        sessionStorage.setItem('surveyAnswers', JSON.stringify(finalAnswers));
-        router.push('/results');
-      } else {
-        setSelectedOption(null);
-        setQuestionIndex(prev => prev + 1);
-      }
-    }, 400);
+    // // Auto-advance after a short delay
+    // setTimeout(() => {
+    //   if (isLastQuestion) {
+    //     // Save and navigate to results
+    //     const finalAnswers = { ...answers, [key]: value };
+    //     sessionStorage.setItem('surveyAnswers', JSON.stringify(finalAnswers));
+    //     router.push('/results');
+    //   } else {
+    //     //setSelectedOption(null);
+    //     setQuestionIndex(prev => prev + 1);
+    //   }
+    // }, 400);
   };
 
   /** Handle multi-select option toggle */
@@ -246,6 +249,13 @@ export default function Page() {
     }
   };
 
+  const handleNormalContinue = () => {
+    if (selectedOption == null) {
+        return
+    }
+    setQuestionIndex(prev => prev + 1);
+  }
+
   return (
     <div className="mainpage-survey">
       <style>
@@ -268,7 +278,8 @@ export default function Page() {
           key={`${idx}-${question.question}`}
           className={`mainpage-survey-bubble ${idx === questionIndex ? "current-question" : ""}`}
         >
-          <h1 className="survey-question-title dm-mono-heavy">{question.question}</h1>
+          <h1 className="survey-question-title funnel-display-800">{question.question}</h1>
+          <h3 className="survey-question-subtitle funnel-display-400">{question.type === 'single' ? "Select one option." : "Select multiple options."}</h3>
 
           {question.options.map((option, i) => {
             const isSelected = isMultiSelect && idx === questionIndex
@@ -301,23 +312,28 @@ export default function Page() {
 
 
           {/* Continue button for multi-select questions */}
-          {question.type === 'multi' && idx === questionIndex && (
-            <div className="survey-continue-container ">
-              <button
-                className={`survey-continue-button dm-mono-heavy ${multiSelected.size === 0 ? "survey-continue-disabled" : ""}`}
-                onClick={handleMultiContinue}
-              >
-                {isLastQuestion ? 'See Results' : 'Continue'}
-              </button>
-            </div>
-          )}
-          {questionIndex > 0 && (<div className="survey-button-container">
+          
+            <div className="survey-button-container">
             <button onClick={() => {
-                setQuestionIndex(questionIndex-1)
+                if (questionIndex > 0) {
+                    setQuestionIndex(questionIndex-1)
+                }
             }}
-            className="survey-button-previous dm-mono-medium"><ArrowLeft  size={32}/>Previous question</button>
-
-            </div>)}
+            className={`survey-button-previous dm-mono-medium ${questionIndex === 0 ? "hidden-previous" : ""}`}><ArrowLeft  size={32}/>Previous question</button>
+            
+            
+            {idx === questionIndex && (
+                <div className="survey-continue-container ">
+                <button
+                    className={`survey-continue-button dm-mono-heavy ${multiSelected.size === 0 && selectedOption === null ? "survey-continue-disabled" : ""}`}
+                    onClick={question.type === 'single' ? handleNormalContinue : handleMultiContinue}
+                >
+                    {isLastQuestion ? 'See Results' : 'Continue'}
+                </button>
+                </div>
+            )}
+            
+            </div>
           </div>
       ))}
         

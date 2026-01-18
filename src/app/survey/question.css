@@ -24,7 +24,7 @@
 .survey-question-title {
     font-size: 50;
     color:rgb(41, 41, 41);
-    padding: 5px;
+    padding-left: 10px;
 }
 
 .mainpage-bubble-survey {
@@ -121,14 +121,16 @@
 }.survey-continue-disabled:hover {
     background-color: grey;
     transform: scale(0.95);
+    cursor:default;
 }
 
 .survey-button-container {
-    width: 900px;
-    display: flex;
-    align-content: space-between;
+    width: 1100px;
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: space-between;
     padding: 10px;
-    
+    align-items: center;
 }
 
 .survey-button-previous {
@@ -140,4 +142,16 @@
     font-size: 20px;
     cursor: pointer;
     gap: 5px;
+}
+
+.hidden-previous {
+    opacity: 0;
+    cursor: default;
+}
+
+.survey-question-subtitle {
+    font-size: 30;
+    margin: 0px;
+    padding-left: 10px;
+    color: rgb(79, 79, 79);
 }

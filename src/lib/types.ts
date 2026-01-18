@@ -211,28 +211,28 @@ export interface QuestionnaireAnswers {
    * - `build` - Build credit history
    * - `newcomer` - New to Canada, limited credit history
    */
-  goal: 'rewards' | 'interest' | 'build' | 'newcomer'
+  goal: 'rewards' | 'interest' | 'build' | 'newcomer' | 'NOSELECTION'
   /**
    * Tolerance for annual fees.
    * - `none` - Only no-fee cards
    * - `worthIt` - Will pay fee if value exceeds cost
    * - `premium` - Open to premium cards ($150+)
    */
-  feeTolerance: 'none' | 'worthIt' | 'premium'
+  feeTolerance: 'none' | 'worthIt' | 'premium' | 'NOSELECTION'
   /**
    * Preferred reward type.
    * - `cashback` - Cash back only
    * - `travel` - Travel points only
    * - `flexible` - Either type
    */
-  rewardType: 'cashback' | 'travel' | 'flexible'
+  rewardType: 'cashback' | 'travel' | 'flexible' | 'NOSELECTION'
   /**
    * Primary grocery shopping location.
    * - `discount` - Costco, No Frills, etc. (Amex often not accepted)
    * - `standard` - Loblaws, Sobeys, Metro
    * - `mixed` - Both discount and standard stores
    */
-  groceryStore: 'discount' | 'standard' | 'mixed'
+  groceryStore: 'discount' | 'standard' | 'mixed' | 'NOSELECTION'
   /** Card perks that are must-haves for the user */
   mustHavePerks: Array<'loungeAccess' | 'noForeignFees' | 'mobileInsurance' | 'travelInsurance' | 'roadside'>
   /** Loyalty programs the user wants to earn points in */
