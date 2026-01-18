@@ -1,157 +1,271 @@
-.mainpage-title-survey {
-    color: rgb(148, 148, 148);
-    font-size: 70;
-    margin: 0px;
-    margin-top: 10px;
-}.mainpage-title-match-survey {
-    font-weight: bold;
-    color: rgb(145, 133, 81);
-    font-size: 70;
-}.mainpage-tagline-survey {
-    color: rgb(41, 41, 41);
-    font-size: 20;
-    margin-top: 0px;
-} 
+/* ============================================================================
+   SURVEY PAGE STYLES
+   Professional Polish - Matches Results Page Aesthetic
+   ============================================================================ */
 
+/* Page Layout */
 .mainpage-survey {
     display: flex;
-    align-items: center;
     flex-direction: column;
+    align-items: center;
     min-height: 100vh;
     width: 100%;
+    gap: 40px;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    background-color: #fdfbf7;
+    color: #2d2d2d;
+    font-family: 'DM Mono', monospace;
+}
+
+/* Apply border-box to all elements */
+.mainpage-survey * {
+    box-sizing: border-box;
+}
+
+/* Header Bubble */
+.mainpage-bubble-survey {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 1280px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px;
+    border: 1px solid #e0e0e0;
+    box-shadow: none;
+    text-align: center;
+}
+
+.mainpage-title-survey {
+    color: #a3a3a3;
+    font-size: 56px;
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -1px;
+}
+
+.mainpage-title-match-survey {
+    font-weight: 700;
+    color: rgb(145, 133, 81);
+    font-size: 56px;
+}
+
+.mainpage-tagline-survey {
+    color: #555;
+    font-size: 18px;
+    margin: 8px 0 0 0;
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+/* Question Container */
+.mainpage-survey-bubble {
+    display: none;
+    opacity: 0;
+    width: 100%;
+    max-width: 1280px;
+    height: 0;
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.current-question {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    height: auto;
+    background-color: #ffffff;
+    padding: 32px;
+    border: 1px solid #e0e0e0;
+    border-radius: 24px;
+    transform: translateY(0);
 }
 
 .survey-question-title {
-    font-size: 50;
-    color:rgb(41, 41, 41);
-    padding-left: 10px;
+    font-size: 32px;
+    color: #2d2d2d;
+    margin: 0 0 8px 0;
+    padding: 0;
 }
 
-.mainpage-bubble-survey {
-    background-color: rgb(251, 248, 242);
-    width: 600px;
-    border-radius: 40px;
-    display:inline-flex;
-    flex-direction: column;
-    border: 7px solid lightgrey;
+.survey-question-subtitle {
+    font-size: 16px;
+    color: #888;
+    margin: 0 0 32px 0;
+    padding: 0;
+    font-weight: 400;
+}
+
+/* Options */
+.survey-question-option-div {
+    background-color: #ffffff;
     align-items: center;
-    gap: 10px;
-    padding: 10px;
+    gap: 20px;
+    display: flex;
+    padding: 24px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    border: 1px solid #d4d4d4;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    cursor: pointer;
 }
 
-.mainpage-survey-bubble {
-    opacity: 0;
-    width: 0.1px;
-    height: 0.1px;
-    padding: 0px;
-    margin: 0px;
-    transform: translateY(1000px);
-} .current-question {
-    opacity: 1;
-    width: 1200px;
-    height: max-content;
-    background-color: rgb(245, 240, 230);
-    padding: 10px;
-    border: 5px solid gray;
-    border-radius: 40px;
-    transform: translateY(0px);
-    margin-top: 20px;
+.survey-question-option-div:last-child {
+    margin-bottom: 0;
+}
+
+.survey-question-option-div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.03);
+    border-color: #c0c0c0;
+    background-color: #ffffff;
+}
+
+/* Selected State */
+.selected-option {
+    background-color: rgba(145, 133, 81, 0.05); /* Light gold tint */
+    border-color: rgb(145, 133, 81);
+    transform: translateY(-1px);
+}
+
+.selected-option:hover {
+    background-color: rgba(145, 133, 81, 0.08);
+    transform: translateY(-1px);
+}
+
+/* Icon colors */
+.selected-option svg {
+    color: rgb(145, 133, 81);
 }
 
 .survey-question-option {
-    font-size: 34;
-    margin-left: 10px;
+    font-size: 18px;
+    color: #2d2d2d;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
+
 .survey-question-label {
-    font-size: 27;
-    color:rgb(41, 41, 41);
+    font-size: 14px;
+    color: #888;
+    font-weight: 400;
 }
 
-.survey-question-option-div {
-    background-color: white;
-    align-items: center;
-    gap: 5px;
-    display: flex;
-    padding: 30px;
-    margin: 10px;
-    border-radius: 20px;
-    transition: 0.2s;
-    transform: scale(1);
-}.survey-question-option-div:hover {
-    background-color: rgb(204, 241, 189);
-    cursor: pointer;
-    transform: scale(1.02);
-}
-
-.selected-option {
-    background-color: rgb(163, 251, 128);
-    transform: scale(1.01);
-}.selected-option:hover {
-    background-color: rgb(163, 251, 128);
-    transform: scale(1.01);
-}
-
-/* Continue button for multi-select questions */
-.survey-continue-container {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    margin-bottom: 10px;
-}
-
-.survey-continue-button {
-    background-color: rgb(145, 133, 81);
-    color: white;
-    font-size: 24px;
-    padding: 15px 40px;
-    border: none;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.survey-continue-button:hover {
-    background-color: rgb(125, 113, 61);
-    transform: scale(1.02);
-}
-
-.survey-continue-disabled {
-    background-color: grey;
-    transform: scale(0.95);
-}.survey-continue-disabled:hover {
-    background-color: grey;
-    transform: scale(0.95);
-    cursor:default;
-}
-
+/* Buttons */
 .survey-button-container {
-    width: 1100px;
-    display: inline-flex;
-    flex-direction: row;
+    width: 100%;
+    display: flex;
     justify-content: space-between;
-    padding: 10px;
+    padding-top: 32px;
     align-items: center;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 24px;
 }
 
 .survey-button-previous {
     align-items: center;
     display: flex;
-    border: none;
-    color: rgb(39, 39, 39);
-    background: none;
-    font-size: 20px;
+    border: 1px solid #d0d0d0;
+    border-radius: 12px;
+    color: #888;
+    background: transparent;
+    font-size: 15px;
+    padding: 10px 24px;
     cursor: pointer;
-    gap: 5px;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.survey-button-previous:hover {
+    background-color: #ffffff;
+    color: #2d2d2d;
+    border-color: #888;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
 }
 
 .hidden-previous {
     opacity: 0;
-    cursor: default;
+    pointer-events: none;
 }
 
-.survey-question-subtitle {
-    font-size: 30;
-    margin: 0px;
-    padding-left: 10px;
-    color: rgb(79, 79, 79);
+.survey-continue-container {
+    display: flex;
+    margin: 0;
+}
+
+.survey-continue-button {
+    background-color: rgb(145, 133, 81);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 40px;
+    border: 1px solid rgb(145, 133, 81);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: none;
+}
+
+.survey-continue-button:hover {
+    background-color: rgb(125, 113, 61);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(145, 133, 81, 0.15);
+}
+
+.survey-continue-disabled {
+    background-color: #e0e0e0;
+    border-color: #d0d0d0;
+    color: #999;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .mainpage-survey {
+        padding: 20px 10px;
+    }
+
+    .mainpage-bubble-survey,
+    .current-question {
+        padding: 24px 16px;
+    }
+
+    .mainpage-title-survey, .mainpage-title-match-survey {
+        font-size: 36px;
+    }
+    
+    .survey-question-title {
+        font-size: 24px;
+    }
+    
+    .survey-question-option-div {
+        padding: 16px;
+    }
+    
+    .survey-question-option {
+        font-size: 16px;
+    }
+    
+    .survey-button-container {
+        padding-top: 24px;
+        margin-top: 16px;
+    }
+    
+    .survey-continue-button {
+        padding: 12px 24px;
+        font-size: 14px;
+    }
+    
+    .survey-button-previous {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
 }
