@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import React, { useState } from 'react'
 import cardsData from '@/data/cards.json'
 import { scoreAllCards } from '@/lib/scorer'
 import { calculateRewards } from '@/lib/rewards-calculator'
@@ -82,6 +82,29 @@ function PipelineStep({ label, done, active }: { label: string; done: boolean; a
 
 function Arrow() {
   return <span style={{ color: '#999' }}>→</span>
+}
+
+function ScoreBar({ value }: { value: number }) {
+  const color = value >= 75 ? '#4caf50' : value >= 50 ? '#ff9800' : '#f44336'
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'flex-end' }}>
+      <span style={{ fontSize: '0.85em', minWidth: '24px', textAlign: 'right' }}>{value}</span>
+      <div style={{ 
+        width: '40px', 
+        height: '8px', 
+        background: '#e0e0e0', 
+        borderRadius: '4px',
+        overflow: 'hidden'
+      }}>
+        <div style={{ 
+          width: `${value}%`, 
+          height: '100%', 
+          background: color,
+          borderRadius: '4px'
+        }} />
+      </div>
+    </div>
+  )
 }
 
 export default function DebugPage() {
@@ -421,28 +444,39 @@ export default function DebugPage() {
       {scores && (
         <section>
           <h2>Card ranking ({scores.length} cards after filtering)</h2>
-          <p style={{ color: '#666', marginBottom: '1rem' }}>
+          <p style={{ color: '#666', marginBottom: '0.5rem' }}>
             Click a card row to expand category breakdown and card details.
+          </p>
+          <p style={{ color: '#666', fontSize: '0.85em', marginBottom: '1rem' }}>
+            <strong>Scoring weights:</strong> Rewards 50% | Preferences 30% | Goal 20%
           </p>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%' }}>
               <thead>
                 <tr>
-                  <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>#</th>
-                  <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Card</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Annual fee</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Raw rewards</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Net value</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Pref bonus</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Loyalty</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Network</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Goal</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Final score</th>
+                  <th style={{ textAlign: 'left', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>#</th>
+                  <th style={{ textAlign: 'left', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>Card</th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>Fee</th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>Net Value</th>
+                  <th style={{ textAlign: 'center', borderBottom: '2px solid #ddd', padding: '8px 4px', background: '#f5f5f5' }} colSpan={3}>
+                    Component Scores (0-100)
+                  </th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px', background: '#e3f2fd' }}>Match</th>
+                </tr>
+                <tr>
+                  <th style={{ borderBottom: '1px solid #ddd' }}></th>
+                  <th style={{ borderBottom: '1px solid #ddd' }}></th>
+                  <th style={{ borderBottom: '1px solid #ddd' }}></th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd', fontSize: '0.8em', color: '#666' }}>(CAD/yr)</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd', fontSize: '0.75em', color: '#666', background: '#f5f5f5', padding: '4px' }}>Rewards</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd', fontSize: '0.75em', color: '#666', background: '#f5f5f5', padding: '4px' }}>Prefs</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd', fontSize: '0.75em', color: '#666', background: '#f5f5f5', padding: '4px' }}>Goal</th>
+                  <th style={{ borderBottom: '1px solid #ddd', background: '#e3f2fd' }}></th>
                 </tr>
               </thead>
               <tbody>
                 {scores.map((result, index) => (
-                  <>
+                  <React.Fragment key={result.card.id}>
                     <tr
                       key={result.card.id}
                       onClick={() =>
@@ -453,67 +487,151 @@ export default function DebugPage() {
                         background: expandedCard === result.card.id ? '#f0f7ff' : 'transparent',
                       }}
                     >
-                      <td style={{ padding: '6px 8px' }}>{index + 1}</td>
-                      <td style={{ padding: '6px 0' }}>
+                      <td style={{ padding: '10px 4px', fontWeight: 600, color: index === 0 ? '#1565c0' : '#333' }}>
+                        {index + 1}
+                      </td>
+                      <td style={{ padding: '10px 4px' }}>
                         <strong>{result.card.name}</strong>
+                        {result.networkWarning && (
+                          <span style={{ 
+                            marginLeft: '0.5rem', 
+                            color: '#b00020', 
+                            fontSize: '0.75em',
+                            background: '#ffebee',
+                            padding: '2px 6px',
+                            borderRadius: '4px'
+                          }}>
+                            Amex not accepted
+                          </span>
+                        )}
                         <br />
                         <span style={{ fontSize: '0.85em', color: '#666' }}>
-                          {result.card.issuer} · {result.card.network.toUpperCase()} ·{' '}
-                          {result.card.rewardType}
+                          {result.card.issuer} · {result.card.network.toUpperCase()} · {result.card.rewardType}
                         </span>
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.card.annualFee)}
+                      <td style={{ padding: '10px 4px', textAlign: 'right', color: result.card.annualFee === 0 ? '#2e7d32' : '#666' }}>
+                        {result.card.annualFee === 0 ? 'Free' : formatCurrency(result.card.annualFee)}
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.rawRewards)}
+                      <td style={{ padding: '10px 4px', textAlign: 'right', fontWeight: 500 }}>
+                        <span style={{ color: result.netValue >= 0 ? '#2e7d32' : '#b00020' }}>
+                          {formatCurrency(result.netValue)}
+                        </span>
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.netValue)}
+                      <td style={{ padding: '10px 4px', textAlign: 'right', background: '#f5f5f5' }}>
+                        <ScoreBar value={result.rewardsScore} />
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.preferenceBonus)}
+                      <td style={{ padding: '10px 4px', textAlign: 'right', background: '#f5f5f5' }}>
+                        <ScoreBar value={result.preferenceScore} />
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.loyaltyBonus)}
+                      <td style={{ padding: '10px 4px', textAlign: 'right', background: '#f5f5f5' }}>
+                        <ScoreBar value={result.goalScore} />
                       </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right', color: result.networkPenalty < 0 ? '#b00020' : 'inherit' }}>
-                        {formatCurrency(result.networkPenalty)}
-                      </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                        {formatCurrency(result.goalBonus)}
-                      </td>
-                      <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600 }}>
-                        {formatCurrency(result.finalScore)}
+                      <td style={{ 
+                        padding: '10px 4px', 
+                        textAlign: 'right', 
+                        fontWeight: 700, 
+                        fontSize: '1.1em',
+                        background: '#e3f2fd',
+                        color: '#1565c0'
+                      }}>
+                        {result.matchScore}%
                       </td>
                     </tr>
                     {expandedCard === result.card.id && (
                       <tr key={`${result.card.id}-details`}>
-                        <td colSpan={10} style={{ background: '#fafafa', padding: '1rem' }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
+                        <td colSpan={8} style={{ background: '#fafafa', padding: '1.5rem' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '1.5rem' }}>
+                            {/* Score Breakdown */}
+                            <div>
+                              <h4 style={{ margin: '0 0 0.75rem', color: '#1565c0' }}>Score Breakdown</h4>
+                              <div style={{ fontSize: '0.9em' }}>
+                                <div style={{ marginBottom: '0.5rem' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                                    <span>Rewards (50%)</span>
+                                    <strong>{result.rewardsScore}</strong>
+                                  </div>
+                                  <div style={{ background: '#e0e0e0', height: '6px', borderRadius: '3px' }}>
+                                    <div style={{ 
+                                      background: '#4caf50', 
+                                      height: '100%', 
+                                      width: `${result.rewardsScore}%`,
+                                      borderRadius: '3px'
+                                    }} />
+                                  </div>
+                                </div>
+                                <div style={{ marginBottom: '0.5rem' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                                    <span>Preferences (30%)</span>
+                                    <strong>{result.preferenceScore}</strong>
+                                  </div>
+                                  <div style={{ background: '#e0e0e0', height: '6px', borderRadius: '3px' }}>
+                                    <div style={{ 
+                                      background: '#2196f3', 
+                                      height: '100%', 
+                                      width: `${result.preferenceScore}%`,
+                                      borderRadius: '3px'
+                                    }} />
+                                  </div>
+                                </div>
+                                <div style={{ marginBottom: '0.75rem' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                                    <span>Goal Fit (20%)</span>
+                                    <strong>{result.goalScore}</strong>
+                                  </div>
+                                  <div style={{ background: '#e0e0e0', height: '6px', borderRadius: '3px' }}>
+                                    <div style={{ 
+                                      background: '#ff9800', 
+                                      height: '100%', 
+                                      width: `${result.goalScore}%`,
+                                      borderRadius: '3px'
+                                    }} />
+                                  </div>
+                                </div>
+                                <div style={{ 
+                                  borderTop: '1px solid #ddd', 
+                                  paddingTop: '0.5rem',
+                                  display: 'flex',
+                                  justifyContent: 'space-between'
+                                }}>
+                                  <span style={{ fontWeight: 600 }}>Match Score</span>
+                                  <strong style={{ color: '#1565c0', fontSize: '1.1em' }}>{result.matchScore}%</strong>
+                                </div>
+                              </div>
+                              <p style={{ fontSize: '0.75em', color: '#666', marginTop: '0.75rem' }}>
+                                Raw rewards: {formatCurrency(result.rawRewards)}/yr
+                              </p>
+                            </div>
+
                             {/* Category Rewards Breakdown */}
                             <div>
-                              <h4 style={{ margin: '0 0 0.5rem' }}>Category Rewards (monthly)</h4>
-                              <table style={{ width: '100%', fontSize: '0.9em' }}>
+                              <h4 style={{ margin: '0 0 0.75rem' }}>Category Rewards (monthly)</h4>
+                              <table style={{ width: '100%', fontSize: '0.85em' }}>
                                 <thead>
                                   <tr>
-                                    <th style={{ textAlign: 'left' }}>Category</th>
-                                    <th style={{ textAlign: 'right' }}>Spend</th>
-                                    <th style={{ textAlign: 'center' }}>×</th>
-                                    <th style={{ textAlign: 'right' }}>Reward</th>
+                                    <th style={{ textAlign: 'left', paddingBottom: '4px' }}>Category</th>
+                                    <th style={{ textAlign: 'right', paddingBottom: '4px' }}>Spend</th>
+                                    <th style={{ textAlign: 'center', paddingBottom: '4px' }}>Rate</th>
+                                    <th style={{ textAlign: 'right', paddingBottom: '4px' }}>Earn</th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {CATEGORIES.map((cat) => (
-                                    <tr key={cat}>
-                                      <td>{cat}</td>
-                                      <td style={{ textAlign: 'right' }}>
+                                    <tr key={cat} style={{ 
+                                      background: result.card.multipliers[cat] > 1 ? '#e8f5e9' : 'transparent'
+                                    }}>
+                                      <td style={{ padding: '2px 0' }}>{cat}</td>
+                                      <td style={{ textAlign: 'right', padding: '2px 0' }}>
                                         {formatCurrency(parseResult?.spending[cat] ?? 0)}
                                       </td>
-                                      <td style={{ textAlign: 'center', color: '#666' }}>
+                                      <td style={{ 
+                                        textAlign: 'center', 
+                                        padding: '2px 0',
+                                        color: result.card.multipliers[cat] > 1 ? '#2e7d32' : '#666',
+                                        fontWeight: result.card.multipliers[cat] > 1 ? 600 : 400
+                                      }}>
                                         {result.card.multipliers[cat]}x
                                       </td>
-                                      <td style={{ textAlign: 'right' }}>
+                                      <td style={{ textAlign: 'right', padding: '2px 0' }}>
                                         {formatCurrency(result.categoryRewards[cat])}
                                       </td>
                                     </tr>
@@ -524,44 +642,63 @@ export default function DebugPage() {
 
                             {/* Card Multipliers */}
                             <div>
-                              <h4 style={{ margin: '0 0 0.5rem' }}>Card Multipliers</h4>
+                              <h4 style={{ margin: '0 0 0.75rem' }}>Card Details</h4>
                               <p style={{ fontSize: '0.85em', color: '#666', margin: '0 0 0.5rem' }}>
-                                Point value: {result.card.pointValue} per point
+                                Point value: <strong>${result.card.pointValue}</strong> per point
                               </p>
-                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.9em' }}>
-                                {CATEGORIES.map((cat) => (
-                                  <li key={cat} style={{ color: result.card.multipliers[cat] > 1 ? '#0a558c' : '#666' }}>
-                                    {cat}: {result.card.multipliers[cat]}x
-                                    {result.card.multipliers[cat] > 1 && ' ★'}
-                                  </li>
-                                ))}
+                              <p style={{ fontSize: '0.85em', margin: '0 0 0.5rem' }}>
+                                <strong>Best categories:</strong>
+                              </p>
+                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.85em' }}>
+                                {CATEGORIES
+                                  .filter((cat) => result.card.multipliers[cat] > 1)
+                                  .sort((a, b) => result.card.multipliers[b] - result.card.multipliers[a])
+                                  .map((cat) => (
+                                    <li key={cat} style={{ color: '#2e7d32' }}>
+                                      {cat}: {result.card.multipliers[cat]}x
+                                    </li>
+                                  ))}
                               </ul>
+                              {result.card.notes && (
+                                <p style={{ fontSize: '0.8em', color: '#666', marginTop: '0.75rem', fontStyle: 'italic' }}>
+                                  {result.card.notes}
+                                </p>
+                              )}
                             </div>
 
                             {/* Card Perks */}
                             <div>
-                              <h4 style={{ margin: '0 0 0.5rem' }}>Perks</h4>
-                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.9em' }}>
-                                {Object.entries(result.card.perks).map(([perk, has]) => (
-                                  <li key={perk} style={{ color: has ? '#2e7d32' : '#999' }}>
-                                    {has ? '✓' : '✗'} {perk}
-                                    {has && answers.mustHavePerks.includes(perk as typeof answers.mustHavePerks[number]) && (
-                                      <span style={{ color: '#0a558c' }}> (selected)</span>
-                                    )}
-                                  </li>
-                                ))}
+                              <h4 style={{ margin: '0 0 0.75rem' }}>Perks</h4>
+                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.85em' }}>
+                                {Object.entries(result.card.perks)
+                                  .filter(([, has]) => has)
+                                  .map(([perk]) => (
+                                    <li key={perk} style={{ color: '#2e7d32' }}>
+                                      {perk}
+                                      {answers.mustHavePerks.includes(perk as typeof answers.mustHavePerks[number]) && (
+                                        <span style={{ color: '#1565c0', fontWeight: 600 }}> (wanted)</span>
+                                      )}
+                                    </li>
+                                  ))}
                               </ul>
                               {result.card.loyaltyProgram && (
-                                <p style={{ fontSize: '0.85em', marginTop: '0.5rem' }}>
+                                <p style={{ fontSize: '0.85em', marginTop: '0.75rem' }}>
                                   Loyalty: <strong>{result.card.loyaltyProgram}</strong>
                                   {answers.loyaltyPrograms.includes(result.card.loyaltyProgram) && (
-                                    <span style={{ color: '#2e7d32' }}> (matched!)</span>
+                                    <span style={{ color: '#2e7d32', fontWeight: 600 }}> (matched!)</span>
                                   )}
                                 </p>
                               )}
-                              {result.card.notes && (
-                                <p style={{ fontSize: '0.85em', color: '#666', marginTop: '0.5rem' }}>
-                                  Note: {result.card.notes}
+                              {result.networkWarning && (
+                                <p style={{ 
+                                  fontSize: '0.85em', 
+                                  marginTop: '0.75rem', 
+                                  color: '#b00020',
+                                  background: '#ffebee',
+                                  padding: '0.5rem',
+                                  borderRadius: '4px'
+                                }}>
+                                  Amex not accepted at discount grocers (Costco, No Frills, etc.)
                                 </p>
                               )}
                             </div>
@@ -569,7 +706,7 @@ export default function DebugPage() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

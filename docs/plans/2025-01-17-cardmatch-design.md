@@ -231,24 +231,33 @@ interface QuestionnaireAnswers {
   mustHavePerks: Array<'loungeAccess' | 'noForeignFees' | 'mobileInsurance' | 'travelInsurance' | 'roadside'>
   loyaltyPrograms: Array<'aeroplan' | 'pcOptimum' | 'scenePlus' | 'airMiles'>
 }
+
+// Card score breakdown for display
+interface CardScoreBreakdown {
+  card: CreditCard
+  rawRewards: number          // Annual rewards before fee
+  netValue: number            // Annual rewards minus annual fee (pure CAD)
+  // Component scores (0-100 scale)
+  rewardsScore: number        // How good are the rewards relative to other cards
+  preferenceScore: number     // How well perks match user preferences  
+  goalScore: number           // How well card fits user goal
+  // Final normalized score
+  matchScore: number          // 0-100 overall match percentage
+  // Flags
+  networkWarning: boolean     // True if Amex + discount grocery store
+}
 ```
-
-### Perk Weights (applied when card has the perk AND user selected it)
-
-| Perk | Weight | Rationale |
-|------|--------|-----------|
-| `loungeAccess` | $150 | 4-6 visits/year × $30-50 value each |
-| `noForeignFees` | $100 | $4,000 foreign spend × 2.5% = $100 |
-| `travelInsurance` | $100 | Replacement cost of separate policy |
-| `tripCancellation` | $75 | High value but rare usage |
-| `mobileDeviceInsurance` | $60 | $1,000 coverage, key for younger users |
-| `roadside` | $60 | CAA membership equivalent |
-| `purchaseProtection` | $30 | Nice-to-have |
-| `extendedWarranty` | $20 | Rarely claimed |
 
 ---
 
 ## Scoring Algorithm
+
+### Design Philosophy
+
+The scoring system separates **dollar values** (what users actually earn) from **match scores** (how well a card fits their needs). This prevents misleading users by mixing real money with arbitrary preference bonuses.
+
+- `netValue` = Pure CAD figure (annual rewards minus annual fee)
+- `matchScore` = 0-100% composite score for ranking cards
 
 ### Base Calculation
 ```typescript
@@ -260,29 +269,48 @@ rawRewardsValue = categories.reduce((sum, cat) => {
 netValue = rawRewardsValue - card.annualFee
 ```
 
-### Preference Bonus
+### Normalized Match Score
+
+The match score is a weighted combination of three components, each normalized to 0-100:
+
+| Component | Weight | Description |
+|-----------|--------|-------------|
+| `rewardsScore` | 50% | Card's net value normalized against best/worst cards in the filtered set |
+| `preferenceScore` | 30% | Perk match (80%) + loyalty program match (20%) |
+| `goalScore` | 20% | How well card fits user's stated goal |
+
 ```typescript
-// Only count perks the user selected as "must-have"
-preferenceBonus = selectedPerks.reduce((sum, perk) => {
-  return sum + (card.perks[perk] ? perkWeights[perk] : 0)
-}, 0)
+// Rewards score: normalized against min/max net values
+rewardsScore = ((netValue - minNetValue) / (maxNetValue - minNetValue)) * 100
+
+// Preference score: % of requested perks matched
+perkScore = (perksMatched / perksRequested) * 80
+loyaltyScore = card.loyaltyProgram && userPrograms.includes(card.loyaltyProgram) ? 20 : 0
+preferenceScore = perkScore + loyaltyScore
+
+// Goal score: based on fit level
+goalScore = { excellent: 100, good: 75, neutral: 50, poor: 25 }[goalFit]
+
+// Final match score (0-100)
+matchScore = (rewardsScore * 0.5) + (preferenceScore * 0.3) + (goalScore * 0.2)
 ```
 
-### Loyalty Program Bonus
-```typescript
-// Bonus if user already collects this card's loyalty program
-loyaltyBonus = userPrograms.includes(card.loyaltyProgram) ? 50 : 0
-```
+### Goal Fit Determination
 
-### Network Penalty (Costco/Amex Constraint)
-```typescript
-// If user shops at Costco/discount grocers, penalize Amex cards
-networkPenalty = (groceryStore === 'discount' && card.network === 'amex') ? -200 : 0
-```
+| Goal | Excellent | Good | Neutral | Poor |
+|------|-----------|------|---------|------|
+| `rewards` | - | - | All cards | - |
+| `interest` | $0 fee | <$100 fee | $100-150 fee | >$150 fee |
+| `build` | $0 fee + cashback | $0 fee | - | >$100 fee |
+| `newcomer` | $0 fee | <$100 fee | $100-150 fee | >$150 fee |
 
-### Final Score
+### Network Warning (Costco/Amex Constraint)
 ```typescript
-finalScore = netValue + preferenceBonus + loyaltyBonus + networkPenalty
+// Flag Amex cards when user shops at discount grocers
+networkWarning = (groceryStore === 'discount' && card.network === 'amex')
+
+// Reduces preference score by 30 points when flagged
+if (networkWarning) preferenceScore = Math.max(0, preferenceScore - 30)
 ```
 
 ### Annual Fee Filtering
@@ -291,7 +319,15 @@ finalScore = netValue + preferenceBonus + loyaltyBonus + networkPenalty
 - If user selected "Premium perks" → boost premium cards, no filter
 
 ### Display Breakdown
-Show users: "Rewards: $847 | Perks bonus: +$150 | Loyalty: +$50 | Fee: -$156 | **Net: $891**"
+
+Show users two distinct values:
+- **Net Value**: "$1,183/year" (actual CAD earnings after fee)
+- **Match Score**: "92% match" (how well card fits their preferences)
+
+Detailed breakdown available on expand:
+- Rewards Score: 85/100
+- Preference Score: 100/100  
+- Goal Score: 75/100
 
 ### Spending Caps (MVP Simplification)
 
@@ -311,9 +347,17 @@ Many cards have earning caps that affect high spenders:
 ## Results UI
 
 ### Ranked List
-- Cards sorted by `finalScore` descending
-- Each card shows: name, issuer, annual rewards estimate, annual fee, net value, key perk icons
-- Expandable row showing category-by-category breakdown
+- Cards sorted by `matchScore` descending (0-100%)
+- Each card shows:
+  - Name, issuer, network badge
+  - **Match Score**: "92% match" (prominent, for ranking)
+  - **Net Value**: "$1,183/year" (actual CAD earnings)
+  - Annual fee
+  - Key perk icons
+  - Network warning badge if Amex + discount grocer
+- Expandable row showing:
+  - Category-by-category rewards breakdown
+  - Score component breakdown (Rewards: 85, Prefs: 100, Goal: 75)
 - "Apply Now" button (links to card application page)
 
 ### Category Spending Sliders

@@ -93,28 +93,19 @@ export interface QuestionnaireAnswers {
   loyaltyPrograms: Array<'aeroplan' | 'pcOptimum' | 'scenePlus' | 'airMiles'>
 }
 
-// Perk weights for scoring
-export const PERK_WEIGHTS: Record<string, number> = {
-  loungeAccess: 150,
-  noForeignFees: 100,
-  travelInsurance: 100,
-  tripCancellation: 75,
-  mobileInsurance: 60,
-  roadside: 60,
-  purchaseProtection: 30,
-  extendedWarranty: 20,
-}
-
 // Card score breakdown for display
 export interface CardScoreBreakdown {
   card: CreditCard
   rawRewards: number
   netValue: number
-  preferenceBonus: number
-  loyaltyBonus: number
-  networkPenalty: number
-  goalBonus: number
-  finalScore: number
+  // Component scores (0-100 scale before weighting)
+  rewardsScore: number      // How good are the rewards relative to other cards
+  preferenceScore: number   // How well perks match user preferences
+  goalScore: number         // How well card fits user goal
+  // Final normalized score
+  matchScore: number        // 0-100 overall match percentage
+  // Penalties/flags
+  networkWarning: boolean   // True if Amex + discount grocery store
 }
 
 // App state passed between pages
