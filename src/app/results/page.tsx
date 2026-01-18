@@ -266,7 +266,7 @@ export default function ResultsPage() {
             </button>
           </div>
           <p className="results-sliders-subtitle dm-mono-light">
-            Adjust to explore "what-if" scenarios
+            Calculated from your statements. Adjust sliders to explore scenarios - Reset restores original values.
           </p>
 
           <div className="results-sliders-list">
@@ -292,7 +292,7 @@ export default function ResultsPage() {
           </div>
 
           <div className="results-spending-total">
-            <span className="dm-mono-medium">Total Monthly</span>
+            <span className="dm-mono-medium">Average Monthly Spend</span>
             <span className="dm-mono-heavy">
               {formatCurrency(Object.values(spending).reduce((a, b) => a + b, 0))}
             </span>
@@ -301,17 +301,20 @@ export default function ResultsPage() {
 
         {/* Cards List Panel */}
         <div className="results-cards-panel">
-          {/* Comparison toggle */}
-          {compareCards.size >= 2 && (
-            <div className="results-comparison-toggle">
+          {/* Title and Compare Button Row */}
+          <div className="results-cards-header-row">
+            <h2 className="results-cards-title dm-mono-heavy">
+              Top {scores.length} Cards for You
+            </h2>
+            {compareCards.size >= 2 && (
               <button
                 className={`results-compare-button dm-mono-heavy ${showComparison ? "active" : ""}`}
                 onClick={() => setShowComparison(!showComparison)}
               >
                 {showComparison ? "Hide Comparison" : `Compare ${compareCards.size} Cards`}
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Comparison View */}
           {showComparison && comparisonCards.length >= 2 && (
@@ -393,10 +396,6 @@ export default function ResultsPage() {
           )}
 
           {/* Ranked Cards List */}
-          <h2 className="results-cards-title dm-mono-heavy">
-            Top {scores.length} Cards for You
-          </h2>
-
           <div className="results-cards-list">
             {scores.map((result, index) => (
               <div key={result.card.id} className="results-card-item">
