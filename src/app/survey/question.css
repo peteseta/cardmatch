@@ -83,3 +83,27 @@
     background-color: rgb(163, 251, 128);
     transform: scale(1.01);
 }
+
+/* Continue button for multi-select questions */
+.survey-continue-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.survey-continue-button {
+    background-color: rgb(145, 133, 81);
+    color: white;
+    font-size: 24px;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.survey-continue-button:hover {
+    background-color: rgb(125, 113, 61);
+    transform: scale(1.02);
+}
