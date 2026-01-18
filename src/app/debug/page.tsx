@@ -17,7 +17,7 @@ import type {
 type ParseResponse = {
   transactions: Transaction[]
   categorized: Record<string, Category>
-  unknowns: string[]
+  unknowns: Transaction[]
   spending: Record<Category, number>
   statementPeriod:
     | {
@@ -374,15 +374,17 @@ export default function DebugPage() {
             ))}
           </ul>
 
-          <h3>Unknown merchants</h3>
+          <h3>Unknown merchants ({parseResult.unknowns.length})</h3>
           {parseResult.unknowns.length > 0 ? (
             <ul>
-              {parseResult.unknowns.map((merchant) => (
-                <li key={merchant}>{merchant}</li>
+              {parseResult.unknowns.map((tx, index) => (
+                <li key={index}>
+                  {tx.merchant} - {formatCurrency(tx.amount)} ({tx.date})
+                </li>
               ))}
             </ul>
           ) : (
-            <p>None</p>
+            <p>None - all merchants categorized!</p>
           )}
 
           <h3>Transactions</h3>
