@@ -93,12 +93,12 @@ export async function parseRBCStatement(pdfBuffer: Buffer): Promise<ParseResult>
 
   try {
     const { text } = await parser.getText()
-    const preview = text.slice(0, 2000)
 
-    console.debug('[pdf-parser] extracted text preview', {
-      length: text.length,
-      preview,
-    })
+    // const preview = text.slice(0, 2000)
+    // console.debug('[pdf-parser] extracted text preview', {
+    //   length: text.length,
+    //   preview,
+    // })
 
     const transactions = parseTransactions(text)
     const period = extractStatementPeriod(text)

@@ -3,12 +3,15 @@
 import { useState } from 'react'
 import cardsData from '@/data/cards.json'
 import { scoreAllCards } from '@/lib/scorer'
+import { calculateRewards } from '@/lib/rewards-calculator'
+import { CATEGORIES } from '@/lib/types'
 import type {
   CardScoreBreakdown,
   CreditCard,
   QuestionnaireAnswers,
   Transaction,
   Category,
+  SpendingByCategory,
 } from '@/lib/types'
 
 type ParseResponse = {
@@ -53,7 +56,43 @@ const DEFAULT_ANSWERS: QuestionnaireAnswers = {
 const formatCurrency = (value: number) =>
   value.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' })
 
+// Extended breakdown including category rewards
+interface ExtendedCardBreakdown extends CardScoreBreakdown {
+  categoryRewards: Record<Category, number>
+}
+
+// Pipeline visualization helpers
+function PipelineStep({ label, done, active }: { label: string; done: boolean; active: boolean }) {
+  return (
+    <span
+      style={{
+        padding: '0.4rem 0.8rem',
+        borderRadius: '4px',
+        fontSize: '0.85em',
+        fontWeight: 500,
+        background: done ? '#c8e6c9' : active ? '#bbdefb' : '#e0e0e0',
+        color: done ? '#2e7d32' : active ? '#1565c0' : '#666',
+        border: active ? '2px solid #1565c0' : '2px solid transparent',
+      }}
+    >
+      {done ? '✓ ' : ''}{label}
+    </span>
+  )
+}
+
+function Arrow() {
+  return <span style={{ color: '#999' }}>→</span>
+}
+
 export default function DebugPage() {
+  const [file, setFile] = useState<File | null>(null)
+  const [answers, setAnswers] = useState<QuestionnaireAnswers>(DEFAULT_ANSWERS)
+  const [parseResult, setParseResult] = useState<ParseResponse | null>(null)
+  const [scores, setScores] = useState<ExtendedCardBreakdown[] | null>(null)
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+  const [status, setStatus] = useState<string>('')
+  const [error, setError] = useState<string>('')
+
   if (process.env.NODE_ENV === 'production') {
     return (
       <div style={{ padding: '2rem', fontFamily: 'system-ui' }}>
@@ -61,13 +100,6 @@ export default function DebugPage() {
       </div>
     )
   }
-
-  const [file, setFile] = useState<File | null>(null)
-  const [answers, setAnswers] = useState<QuestionnaireAnswers>(DEFAULT_ANSWERS)
-  const [parseResult, setParseResult] = useState<ParseResponse | null>(null)
-  const [scores, setScores] = useState<CardScoreBreakdown[] | null>(null)
-  const [status, setStatus] = useState<string>('')
-  const [error, setError] = useState<string>('')
 
   const handleAnswerChange = <K extends keyof QuestionnaireAnswers>(
     key: K,
@@ -122,8 +154,18 @@ export default function DebugPage() {
       setStatus('Scoring cards...')
 
       const cards = cardsData as CreditCard[]
-      const computedScores = scoreAllCards(cards, payload.spending, answers)
-      setScores(computedScores)
+      const computedScores = scoreAllCards(cards, payload.spending as SpendingByCategory, answers)
+      
+      // Extend with category-by-category rewards breakdown
+      const extendedScores: ExtendedCardBreakdown[] = computedScores.map((score) => {
+        const rewardsResult = calculateRewards(score.card, payload.spending as SpendingByCategory)
+        return {
+          ...score,
+          categoryRewards: rewardsResult.categoryBreakdown,
+        }
+      })
+      
+      setScores(extendedScores)
       setStatus('Done.')
     } catch (err) {
       console.error(err)
@@ -144,15 +186,41 @@ export default function DebugPage() {
     <div
       style={{
         padding: '2rem',
-        maxWidth: '1100px',
+        maxWidth: '1200px',
         margin: '0 auto',
         fontFamily: 'system-ui',
       }}
     >
       <h1 style={{ marginBottom: '0.5rem' }}>Debug Card Match</h1>
-      <p style={{ color: '#555', marginBottom: '1.5rem' }}>
-        Upload a statement, set answers, and inspect parsing + scoring output.
+      <p style={{ color: '#555', marginBottom: '1rem' }}>
+        Upload a statement, set answers, and inspect the entire flow from parsing to card recommendations.
       </p>
+
+      {/* Pipeline visualization */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '0.5rem',
+          alignItems: 'center',
+          marginBottom: '1.5rem',
+          padding: '1rem',
+          background: '#f7f7f7',
+          borderRadius: '8px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <PipelineStep label="1. PDF Upload" done={!!file} active={!file} />
+        <Arrow />
+        <PipelineStep label="2. Parse Transactions" done={!!parseResult} active={!!file && !parseResult} />
+        <Arrow />
+        <PipelineStep label="3. Categorize Merchants" done={!!parseResult} active={false} />
+        <Arrow />
+        <PipelineStep label="4. Calculate Spending" done={!!parseResult} active={false} />
+        <Arrow />
+        <PipelineStep label="5. Score Cards" done={!!scores} active={!!parseResult && !scores} />
+        <Arrow />
+        <PipelineStep label="6. Rank Results" done={!!scores} active={false} />
+      </div>
 
       <form onSubmit={handleSubmit} style={{ marginBottom: '2rem' }}>
         <fieldset style={{ border: '1px solid #ddd', padding: '1rem' }}>
@@ -350,51 +418,156 @@ export default function DebugPage() {
 
       {scores && (
         <section>
-          <h2>Card ranking</h2>
+          <h2>Card ranking ({scores.length} cards after filtering)</h2>
+          <p style={{ color: '#666', marginBottom: '1rem' }}>
+            Click a card row to expand category breakdown and card details.
+          </p>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%' }}>
               <thead>
                 <tr>
+                  <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>#</th>
                   <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Card</th>
                   <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Annual fee</th>
                   <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Raw rewards</th>
                   <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Net value</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Preference bonus</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Loyalty bonus</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Network penalty</th>
-                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Goal bonus</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Pref bonus</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Loyalty</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Network</th>
+                  <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Goal</th>
                   <th style={{ textAlign: 'right', borderBottom: '1px solid #ddd' }}>Final score</th>
                 </tr>
               </thead>
               <tbody>
-                {scores.map((result) => (
-                  <tr key={result.card.id}>
-                    <td style={{ padding: '6px 0' }}>{result.card.name}</td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.card.annualFee)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.rawRewards)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.netValue)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.preferenceBonus)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.loyaltyBonus)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.networkPenalty)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right' }}>
-                      {formatCurrency(result.goalBonus)}
-                    </td>
-                    <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600 }}>
-                      {formatCurrency(result.finalScore)}
-                    </td>
-                  </tr>
+                {scores.map((result, index) => (
+                  <>
+                    <tr
+                      key={result.card.id}
+                      onClick={() =>
+                        setExpandedCard(expandedCard === result.card.id ? null : result.card.id)
+                      }
+                      style={{
+                        cursor: 'pointer',
+                        background: expandedCard === result.card.id ? '#f0f7ff' : 'transparent',
+                      }}
+                    >
+                      <td style={{ padding: '6px 8px' }}>{index + 1}</td>
+                      <td style={{ padding: '6px 0' }}>
+                        <strong>{result.card.name}</strong>
+                        <br />
+                        <span style={{ fontSize: '0.85em', color: '#666' }}>
+                          {result.card.issuer} · {result.card.network.toUpperCase()} ·{' '}
+                          {result.card.rewardType}
+                        </span>
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.card.annualFee)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.rawRewards)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.netValue)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.preferenceBonus)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.loyaltyBonus)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right', color: result.networkPenalty < 0 ? '#b00020' : 'inherit' }}>
+                        {formatCurrency(result.networkPenalty)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right' }}>
+                        {formatCurrency(result.goalBonus)}
+                      </td>
+                      <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600 }}>
+                        {formatCurrency(result.finalScore)}
+                      </td>
+                    </tr>
+                    {expandedCard === result.card.id && (
+                      <tr key={`${result.card.id}-details`}>
+                        <td colSpan={10} style={{ background: '#fafafa', padding: '1rem' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
+                            {/* Category Rewards Breakdown */}
+                            <div>
+                              <h4 style={{ margin: '0 0 0.5rem' }}>Category Rewards (monthly)</h4>
+                              <table style={{ width: '100%', fontSize: '0.9em' }}>
+                                <thead>
+                                  <tr>
+                                    <th style={{ textAlign: 'left' }}>Category</th>
+                                    <th style={{ textAlign: 'right' }}>Spend</th>
+                                    <th style={{ textAlign: 'center' }}>×</th>
+                                    <th style={{ textAlign: 'right' }}>Reward</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {CATEGORIES.map((cat) => (
+                                    <tr key={cat}>
+                                      <td>{cat}</td>
+                                      <td style={{ textAlign: 'right' }}>
+                                        {formatCurrency(parseResult?.spending[cat] ?? 0)}
+                                      </td>
+                                      <td style={{ textAlign: 'center', color: '#666' }}>
+                                        {result.card.multipliers[cat]}x
+                                      </td>
+                                      <td style={{ textAlign: 'right' }}>
+                                        {formatCurrency(result.categoryRewards[cat])}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+
+                            {/* Card Multipliers */}
+                            <div>
+                              <h4 style={{ margin: '0 0 0.5rem' }}>Card Multipliers</h4>
+                              <p style={{ fontSize: '0.85em', color: '#666', margin: '0 0 0.5rem' }}>
+                                Point value: {result.card.pointValue} per point
+                              </p>
+                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.9em' }}>
+                                {CATEGORIES.map((cat) => (
+                                  <li key={cat} style={{ color: result.card.multipliers[cat] > 1 ? '#0a558c' : '#666' }}>
+                                    {cat}: {result.card.multipliers[cat]}x
+                                    {result.card.multipliers[cat] > 1 && ' ★'}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Card Perks */}
+                            <div>
+                              <h4 style={{ margin: '0 0 0.5rem' }}>Perks</h4>
+                              <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.9em' }}>
+                                {Object.entries(result.card.perks).map(([perk, has]) => (
+                                  <li key={perk} style={{ color: has ? '#2e7d32' : '#999' }}>
+                                    {has ? '✓' : '✗'} {perk}
+                                    {has && answers.mustHavePerks.includes(perk as typeof answers.mustHavePerks[number]) && (
+                                      <span style={{ color: '#0a558c' }}> (selected)</span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                              {result.card.loyaltyProgram && (
+                                <p style={{ fontSize: '0.85em', marginTop: '0.5rem' }}>
+                                  Loyalty: <strong>{result.card.loyaltyProgram}</strong>
+                                  {answers.loyaltyPrograms.includes(result.card.loyaltyProgram) && (
+                                    <span style={{ color: '#2e7d32' }}> (matched!)</span>
+                                  )}
+                                </p>
+                              )}
+                              {result.card.notes && (
+                                <p style={{ fontSize: '0.85em', color: '#666', marginTop: '0.5rem' }}>
+                                  Note: {result.card.notes}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
                 ))}
               </tbody>
             </table>
