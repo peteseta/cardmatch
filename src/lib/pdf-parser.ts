@@ -3,7 +3,7 @@ import { getData } from 'pdf-parse/worker'
 import type { Transaction, StatementPeriod } from './types'
 
 const STATEMENT_PERIOD_PATTERN =
-  /Statement\s+Period[:\s]+(\w+\s+\d{1,2},?\s+\d{4})\s+to\s+(\w+\s+\d{1,2},?\s+\d{4})/i
+  /STATEMENT\s+FROM\s+(\w+\s+\d{1,2})\s+TO\s+(\w+\s+\d{1,2}),?\s+(\d{4})/i
 
 export function getPdfWorkerDataUrl(): string {
   return getData()
@@ -27,8 +27,10 @@ export function extractStatementPeriod(text: string): StatementPeriod | null {
   const match = text.match(STATEMENT_PERIOD_PATTERN)
   if (!match) return null
 
-  const startDate = parseStatementDate(match[1])
-  const endDate = parseStatementDate(match[2])
+  // Format: "NOV 05" "DEC 4" "2025" - year is shared
+  const year = match[3]
+  const startDate = parseStatementDate(`${match[1]} ${year}`)
+  const endDate = parseStatementDate(`${match[2]} ${year}`)
 
   if (!startDate || !endDate) return null
 
@@ -48,24 +50,38 @@ export function parseTransactions(text: string): Transaction[] {
   const transactions: Transaction[] = []
   const lines = text.split('\n')
 
-  for (const line of lines) {
-    const trimmed = line.trim()
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
 
+    // Skip payment/credit lines (negative amounts)
     if (trimmed.includes('-$')) {
       continue
     }
 
-    const match = trimmed.match(/^([A-Z][a-z]{2}\s+\d{1,2})\s+(.+?)\s+\$?([\d,]+\.\d{2})$/)
+    // Match transaction header: "NOV 04 NOV 05 MERCHANT NAME LOCATION"
+    // Format: TRANS_DATE POSTING_DATE DESCRIPTION
+    const headerMatch = trimmed.match(
+      /^([A-Z]{3}\s+\d{1,2})\s+([A-Z]{3}\s+\d{1,2})\s+(.+)$/i
+    )
 
-    if (match) {
-      const [, date, merchant, amountStr] = match
-      const amount = parseFloat(amountStr.replace(',', ''))
+    if (headerMatch) {
+      const [, transDate, , merchant] = headerMatch
 
-      transactions.push({
-        date: date.trim(),
-        merchant: merchant.trim(),
-        amount,
-      })
+      // Look ahead for amount on subsequent lines (skip reference number line)
+      for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+        const amountLine = lines[j].trim()
+        const amountMatch = amountLine.match(/^\$?([\d,]+\.\d{2})$/)
+
+        if (amountMatch) {
+          const amount = parseFloat(amountMatch[1].replace(',', ''))
+          transactions.push({
+            date: transDate.trim(),
+            merchant: merchant.trim(),
+            amount,
+          })
+          break
+        }
+      }
     }
   }
 
