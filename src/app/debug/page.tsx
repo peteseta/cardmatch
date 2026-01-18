@@ -107,10 +107,26 @@ function ScoreBar({ value }: { value: number }) {
   )
 }
 
+// Combined result from multiple statements
+interface CombinedParseResult {
+  transactions: Transaction[]
+  categorized: Record<string, Category>
+  unknowns: Transaction[]
+  spending: Record<Category, number>
+  averageMonthlySpending: Record<Category, number>
+  statementPeriods: Array<{
+    startDate: string
+    endDate: string
+    daysInPeriod: number
+  }>
+  totalMonths: number
+  fileCount: number
+}
+
 export default function DebugPage() {
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const [answers, setAnswers] = useState<QuestionnaireAnswers>(DEFAULT_ANSWERS)
-  const [parseResult, setParseResult] = useState<ParseResponse | null>(null)
+  const [parseResult, setParseResult] = useState<CombinedParseResult | null>(null)
   const [scores, setScores] = useState<ExtendedCardBreakdown[] | null>(null)
   const [expandedCard, setExpandedCard] = useState<string | null>(null)
   const [status, setStatus] = useState<string>('')
@@ -146,42 +162,112 @@ export default function DebugPage() {
     })
   }
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = event.target.files
+    if (selectedFiles) {
+      setFiles((prev) => [...prev, ...Array.from(selectedFiles)])
+    }
+  }
+
+  const handleRemoveFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index))
+  }
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
     setStatus('')
 
-    if (!file) {
-      setError('Please select a PDF statement to upload.')
+    if (files.length === 0) {
+      setError('Please select at least one PDF statement to upload.')
       return
     }
 
     try {
-      setStatus('Parsing statement...')
-      const formData = new FormData()
-      formData.set('file', file)
+      const allResults: ParseResponse[] = []
+      
+      for (let i = 0; i < files.length; i++) {
+        setStatus(`Parsing statement ${i + 1} of ${files.length}...`)
+        const formData = new FormData()
+        formData.set('file', files[i])
 
-      const response = await fetch('/api/parse-pdf', {
-        method: 'POST',
-        body: formData,
-      })
-      const payload = (await response.json()) as ParseResponse & { error?: string }
+        const response = await fetch('/api/parse-pdf', {
+          method: 'POST',
+          body: formData,
+        })
+        const payload = (await response.json()) as ParseResponse & { error?: string }
 
-      if (!response.ok) {
-        setError(payload.error ?? 'Failed to parse PDF.')
-        setStatus('')
-        return
+        if (!response.ok) {
+          setError(`Failed to parse PDF ${i + 1}: ${payload.error ?? 'Unknown error'}`)
+          setStatus('')
+          return
+        }
+        
+        allResults.push(payload)
       }
 
-      setParseResult(payload)
+      setStatus('Combining results...')
+
+      // Merge all results
+      const combinedTransactions: Transaction[] = []
+      const combinedCategorized: Record<string, Category> = {}
+      const combinedUnknowns: Transaction[] = []
+      const combinedSpending: Record<Category, number> = {
+        groceries: 0, dining: 0, gas: 0, travel: 0, transit: 0,
+        streaming: 0, drugstore: 0, recurring: 0, other: 0
+      }
+      const statementPeriods: CombinedParseResult['statementPeriods'] = []
+      let totalDays = 0
+
+      for (const result of allResults) {
+        combinedTransactions.push(...result.transactions)
+        combinedUnknowns.push(...result.unknowns)
+        
+        // Merge categorized merchants
+        Object.assign(combinedCategorized, result.categorized)
+        
+        // Sum spending
+        for (const [category, amount] of Object.entries(result.spending)) {
+          combinedSpending[category as Category] = (combinedSpending[category as Category] || 0) + amount
+        }
+        
+        // Track statement periods
+        if (result.statementPeriod) {
+          statementPeriods.push(result.statementPeriod)
+          totalDays += result.statementPeriod.daysInPeriod
+        }
+      }
+
+      // Calculate total months (approximate: 30 days = 1 month)
+      const totalMonths = Math.max(1, Math.round(totalDays / 30))
+      
+      // Calculate average monthly spending
+      const averageMonthlySpending: Record<Category, number> = {} as Record<Category, number>
+      for (const [category, total] of Object.entries(combinedSpending)) {
+        averageMonthlySpending[category as Category] = Math.round((total / totalMonths) * 100) / 100
+      }
+
+      const combined: CombinedParseResult = {
+        transactions: combinedTransactions,
+        categorized: combinedCategorized,
+        unknowns: combinedUnknowns,
+        spending: combinedSpending,
+        averageMonthlySpending,
+        statementPeriods,
+        totalMonths,
+        fileCount: files.length,
+      }
+
+      setParseResult(combined)
       setStatus('Scoring cards...')
 
       const cards = cardsData as CreditCard[]
-      const computedScores = scoreAllCards(cards, payload.spending as SpendingByCategory, answers)
+      // Use average monthly spending for scoring (this is what cards expect)
+      const computedScores = scoreAllCards(cards, averageMonthlySpending as SpendingByCategory, answers)
       
       // Extend with category-by-category rewards breakdown
       const extendedScores: ExtendedCardBreakdown[] = computedScores.map((score) => {
-        const rewardsResult = calculateRewards(score.card, payload.spending as SpendingByCategory)
+        const rewardsResult = calculateRewards(score.card, averageMonthlySpending as SpendingByCategory)
         return {
           ...score,
           categoryRewards: rewardsResult.categoryBreakdown,
@@ -198,7 +284,7 @@ export default function DebugPage() {
   }
 
   const handleReset = () => {
-    setFile(null)
+    setFiles([])
     setParseResult(null)
     setScores(null)
     setStatus('')
@@ -232,9 +318,9 @@ export default function DebugPage() {
           flexWrap: 'wrap',
         }}
       >
-        <PipelineStep label="1. PDF Upload" done={!!file} active={!file} />
+        <PipelineStep label="1. PDF Upload" done={files.length > 0} active={files.length === 0} />
         <Arrow />
-        <PipelineStep label="2. Parse Transactions" done={!!parseResult} active={!!file && !parseResult} />
+        <PipelineStep label="2. Parse Transactions" done={!!parseResult} active={files.length > 0 && !parseResult} />
         <Arrow />
         <PipelineStep label="3. Categorize Merchants" done={!!parseResult} active={false} />
         <Arrow />
@@ -251,14 +337,43 @@ export default function DebugPage() {
 
           <div style={{ marginBottom: '1rem' }}>
             <label style={{ display: 'block', fontWeight: 600 }} htmlFor="statement">
-              Statement PDF
+              Statement PDFs (select multiple)
             </label>
             <input
               id="statement"
               type="file"
               accept="application/pdf"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              multiple
+              onChange={handleFileChange}
             />
+            {files.length > 0 && (
+              <div style={{ marginTop: '0.5rem' }}>
+                <p style={{ fontSize: '0.85em', color: '#666', marginBottom: '0.25rem' }}>
+                  {files.length} file{files.length > 1 ? 's' : ''} selected:
+                </p>
+                <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.85em' }}>
+                  {files.map((f, index) => (
+                    <li key={index} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      {f.name}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFile(index)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#b00020',
+                          cursor: 'pointer',
+                          fontSize: '0.9em',
+                          padding: '0 4px',
+                        }}
+                      >
+                        remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
@@ -378,24 +493,70 @@ export default function DebugPage() {
 
       {parseResult && (
         <section style={{ marginBottom: '2rem' }}>
-          <h2>Parsed statement</h2>
-          <p>
-            Statement period:{' '}
-            {parseResult.statementPeriod
-              ? `${parseResult.statementPeriod.startDate} → ${parseResult.statementPeriod.endDate}`
-              : 'Not detected'}{' '}
-            ({parseResult.statementPeriod?.daysInPeriod ?? 'n/a'} days)
-          </p>
-          <p>Normalized: {parseResult.isNormalized ? 'Yes' : 'No'}</p>
+          <h2>Combined Statement Results</h2>
+          <div style={{ 
+            background: '#e3f2fd', 
+            padding: '1rem', 
+            borderRadius: '8px',
+            marginBottom: '1rem'
+          }}>
+            <p style={{ margin: '0 0 0.5rem', fontWeight: 600 }}>
+              {parseResult.fileCount} statement{parseResult.fileCount > 1 ? 's' : ''} analyzed, 
+              covering approximately {parseResult.totalMonths} month{parseResult.totalMonths > 1 ? 's' : ''}
+            </p>
+            {parseResult.statementPeriods.length > 0 && (
+              <div style={{ fontSize: '0.85em', color: '#666' }}>
+                <p style={{ margin: '0 0 0.25rem' }}>Statement periods:</p>
+                <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
+                  {parseResult.statementPeriods.map((period, index) => (
+                    <li key={index}>
+                      {new Date(period.startDate).toLocaleDateString()} → {new Date(period.endDate).toLocaleDateString()} ({period.daysInPeriod} days)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
 
-          <h3>Spending summary</h3>
-          <ul>
-            {Object.entries(parseResult.spending).map(([category, amount]) => (
-              <li key={category}>
-                {category}: {formatCurrency(amount)}
-              </li>
-            ))}
-          </ul>
+          <h3>Spending Summary</h3>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', marginBottom: '1rem' }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>Category</th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px' }}>Total Spent</th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px', background: '#e8f5e9' }}>Avg Monthly</th>
+                  <th style={{ textAlign: 'right', borderBottom: '2px solid #ddd', padding: '8px 4px', color: '#666' }}>Projected Annual</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(parseResult.spending).map(([category, total]) => (
+                  <tr key={category}>
+                    <td style={{ padding: '6px 4px', textTransform: 'capitalize' }}>{category}</td>
+                    <td style={{ padding: '6px 4px', textAlign: 'right' }}>{formatCurrency(total)}</td>
+                    <td style={{ padding: '6px 4px', textAlign: 'right', background: '#e8f5e9', fontWeight: 500 }}>
+                      {formatCurrency(parseResult.averageMonthlySpending[category as Category])}
+                    </td>
+                    <td style={{ padding: '6px 4px', textAlign: 'right', color: '#666' }}>
+                      {formatCurrency(parseResult.averageMonthlySpending[category as Category] * 12)}
+                    </td>
+                  </tr>
+                ))}
+                <tr style={{ fontWeight: 600, borderTop: '2px solid #ddd' }}>
+                  <td style={{ padding: '8px 4px' }}>Total</td>
+                  <td style={{ padding: '8px 4px', textAlign: 'right' }}>
+                    {formatCurrency(Object.values(parseResult.spending).reduce((a, b) => a + b, 0))}
+                  </td>
+                  <td style={{ padding: '8px 4px', textAlign: 'right', background: '#e8f5e9' }}>
+                    {formatCurrency(Object.values(parseResult.averageMonthlySpending).reduce((a, b) => a + b, 0))}
+                  </td>
+                  <td style={{ padding: '8px 4px', textAlign: 'right', color: '#666' }}>
+                    {formatCurrency(Object.values(parseResult.averageMonthlySpending).reduce((a, b) => a + b, 0) * 12)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h3>Unknown merchants ({parseResult.unknowns.length})</h3>
           {parseResult.unknowns.length > 0 ? (
