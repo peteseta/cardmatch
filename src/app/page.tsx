@@ -6,9 +6,25 @@ import "./fonts.css"
 import { useState } from "react";
 import { useRouter } from "next/navigation"
 
+/** Convert a File to base64 string */
+async function fileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const result = reader.result as string;
+            // Remove the data URL prefix (e.g., "data:application/pdf;base64,")
+            const base64 = result.split(',')[1];
+            resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
 export default function Home() {
     const [dragging, setDragging] = useState(false);
     const [files, setFiles] = useState<File[]>([]);
+    const [saving, setSaving] = useState(false);
 
     const router = useRouter();
         
@@ -42,6 +58,25 @@ export default function Home() {
     ) => {
         if (!e.target.files) return;
         addFiles(Array.from(e.target.files));
+    };
+
+    const handleStartSurvey = async () => {
+        setSaving(true);
+        try {
+            // Convert all files to base64 and store in sessionStorage
+            const fileData = await Promise.all(
+                files.map(async (file) => ({
+                    name: file.name,
+                    data: await fileToBase64(file),
+                }))
+            );
+            sessionStorage.setItem('uploadedFiles', JSON.stringify(fileData));
+            router.push("/survey");
+        } catch (error) {
+            console.error('Error saving files:', error);
+            // Navigate anyway, results page will use defaults
+            router.push("/survey");
+        }
     };
 
 
@@ -84,7 +119,10 @@ export default function Home() {
                 </div>
 
                     <button className="mainpage-start-survey dm-mono-heavy"
-                    onClick={() => {router.push("/survey")}}>Start your survey</button>
+                    onClick={handleStartSurvey}
+                    disabled={saving}>
+                        {saving ? "Saving..." : "Start your survey"}
+                    </button>
 
 
                 </div>
