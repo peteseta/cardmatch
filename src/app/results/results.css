@@ -401,9 +401,23 @@
 /* Card Header */
 .results-card-header {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     padding: 24px 32px;
     cursor: pointer;
+    gap: 16px;
+}
+
+/* Top Row: Rank + Name + Actions */
+.results-card-top-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Bottom Row: Image + Details + Scores */
+.results-card-bottom-row {
+    display: flex;
+    align-items: center;
     gap: 24px;
 }
 
@@ -434,6 +448,17 @@
 .results-card-info {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.results-card-issuer,
+.results-card-network,
+.results-card-fee {
+    font-size: 14px;
+    color: #888;
+    display: block;
 }
 
 .results-card-name-row {
@@ -441,7 +466,7 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 6px;
+    flex: 1;
 }
 
 .results-card-name {
@@ -469,8 +494,7 @@
     display: flex;
     gap: 32px;
     flex-shrink: 0;
-    padding-right: 16px;
-    border-right: 1px solid #f0f0f0;
+    margin-left: auto;
 }
 
 .results-match-score,
@@ -518,7 +542,6 @@
     align-items: center;
     gap: 16px;
     flex-shrink: 0;
-    padding-left: 16px;
 }
 
 .results-compare-checkbox {
@@ -560,6 +583,12 @@
     background-color: #faf9f6;
     padding: 32px;
     border-top: 1px solid #f0f0f0;
+}
+
+.results-card-image-large {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
 }
 
 .results-details-grid {

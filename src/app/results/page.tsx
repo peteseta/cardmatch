@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import "./results.css";
 import "../fonts.css";
 import { ChevronDown, ChevronUp, Check, ExternalLink } from "lucide-react";
+import { CardImage } from "@/components/CardImage";
 import cardsData from "@/data/cards.json";
 import { scoreAllCards } from "@/lib/scorer";
 import { calculateRewards } from "@/lib/rewards-calculator";
@@ -406,13 +407,14 @@ export default function ResultsPage() {
                     setExpandedCard(expandedCard === result.card.id ? null : result.card.id)
                   }
                 >
-                  <div className="results-card-rank">
-                    <span className={`results-rank-number ${index < 3 ? "top-three" : ""} funnel-display-600`}>
-                      #{index + 1}
-                    </span>
-                  </div>
+                  {/* Top Row: Rank + Name + Actions */}
+                  <div className="results-card-top-row">
+                    <div className="results-card-rank">
+                      <span className={`results-rank-number ${index < 3 ? "top-three" : ""} funnel-display-600`}>
+                        #{index + 1}
+                      </span>
+                    </div>
 
-                  <div className="results-card-info">
                     <div className="results-card-name-row">
                       <span className="results-card-name dm-mono-heavy">{result.card.name}</span>
                       {result.networkWarning && (
@@ -421,47 +423,69 @@ export default function ResultsPage() {
                         </span>
                       )}
                     </div>
-                    <span className="results-card-issuer dm-mono-light">
-                      {result.card.issuer} | {result.card.network.toUpperCase()} |{" "}
-                      {result.card.annualFee === 0 ? "No annual fee" : `${formatCurrency(result.card.annualFee)}/yr`}
-                    </span>
+
+                    <div className="results-card-actions">
+                      <button
+                        className={`results-compare-checkbox ${compareCards.has(result.card.id) ? "checked" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleCompare(result.card.id);
+                        }}
+                        title="Add to comparison"
+                      >
+                        {compareCards.has(result.card.id) && <Check size={16} />}
+                      </button>
+                      {expandedCard === result.card.id ? (
+                        <ChevronUp className="results-expand-icon" />
+                      ) : (
+                        <ChevronDown className="results-expand-icon" />
+                      )}
+                    </div>
                   </div>
 
-                  <div className="results-card-scores">
-                    <div className="results-match-score">
-                      <span className="results-match-label dm-mono-light">Match</span>
-                      <span className="results-match-value funnel-display-700">{result.matchScore}%</span>
-                    </div>
-                    <div className="results-net-value">
-                      <span className="results-value-label dm-mono-light">Net Value</span>
-                      <span className={`results-value-amount dm-mono-heavy ${result.netValue >= 0 ? "positive" : "negative"}`}>
-                        {formatCurrency(result.netValue)}/yr
+                  {/* Bottom Row: Image + Details + Scores */}
+                  <div className="results-card-bottom-row">
+                    <CardImage
+                      cardId={result.card.id}
+                      cardName={result.card.name}
+                      network={result.card.network}
+                      size="thumbnail"
+                    />
+
+                    <div className="results-card-info">
+                      <span className="results-card-issuer dm-mono-light">{result.card.issuer}</span>
+                      <span className="results-card-network dm-mono-light">{result.card.network.toUpperCase()}</span>
+                      <span className="results-card-fee dm-mono-light">
+                        {result.card.annualFee === 0 ? "No annual fee" : `${formatCurrency(result.card.annualFee)}/yr`}
                       </span>
                     </div>
-                  </div>
 
-                  <div className="results-card-actions">
-                    <button
-                      className={`results-compare-checkbox ${compareCards.has(result.card.id) ? "checked" : ""}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleCompare(result.card.id);
-                      }}
-                      title="Add to comparison"
-                    >
-                      {compareCards.has(result.card.id) && <Check size={16} />}
-                    </button>
-                    {expandedCard === result.card.id ? (
-                      <ChevronUp className="results-expand-icon" />
-                    ) : (
-                      <ChevronDown className="results-expand-icon" />
-                    )}
+                    <div className="results-card-scores">
+                      <div className="results-net-value">
+                        <span className="results-value-label dm-mono-light">Net Value</span>
+                        <span className={`results-value-amount dm-mono-heavy ${result.netValue >= 0 ? "positive" : "negative"}`}>
+                          {formatCurrency(result.netValue)}/yr
+                        </span>
+                      </div>
+                      <div className="results-match-score">
+                        <span className="results-match-label dm-mono-light">Match</span>
+                        <span className="results-match-value funnel-display-700">{result.matchScore}%</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
                 {/* Expanded Details */}
                 {expandedCard === result.card.id && (
                   <div className="results-card-details">
+                    <div className="results-card-image-large">
+                      <CardImage
+                        cardId={result.card.id}
+                        cardName={result.card.name}
+                        network={result.card.network}
+                        size="large"
+                      />
+                    </div>
                     <div className="results-details-grid">
                       {/* Score Breakdown */}
                       <div className="results-detail-section">
